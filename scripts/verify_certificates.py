@@ -1,24 +1,12 @@
 #!/usr/bin/env python3
 r"""
-STANDALONE ZERO-SOLVER CERTIFICATE VERIFIER FOR U_3(9), U_3(9)^3, AND U_3(8) OVER Q!
+Fast checks on the four modular-symbol certificates using the Python standard library.
 
-Dependencies: ONLY Python 3 standard library (json, math, itertools, os, time).
-Zero Gaussian elimination! Every claim is verified by direct evaluation & matrix multiplication:
-  1. Finite-field axioms & Hermitian Frobenius sigma_q(x) = x^q on F_81 / F_64.
-  2. Dirichlet character chi: chi(-1) = 1, chi(u)^q = chi(u)^-1 for all u in (Z/NZ)^*.
-  3. Dual covector phi on ALL N^2 + N + 1 cosets of Gamma_0(N) \ SL_3(Z):
-     - phi != 0 (nonzero functional),
-     - W_3-equivariance for ALL 48 signed permutations on ALL N^2 + N + 1 cosets,
-     - 3-term Manin/Bykovskii relation phi([M]) + phi([MU]) + phi([MU^2]) = 0 on ALL N^2 + N + 1 cosets,
-     - Direct Ash-Rudolph verification of tilde{tau}_N^*(phi) = lam_dual * phi,
-     - Direct Ash-Rudolph verification of T(p,1)^*(phi) = a_p * phi and T(p,p)^*(phi) = b_p * phi!
-  4. Primal/dual d x d matrix verification + ZERO-SOLVER rank-(d-1) certificate:
-     - A * A^(q) = I_d, A * T(p,1)^(q) = chi(p) * T(p,p) * A, T(p,1)T(p,p) = T(p,p)T(p,1),
-     - T(p,1)v = a_p v, T(p,p)v = b_p v, A v^(q) = lam_primal * v, phi_basis . v = 1,
-     - Submatrix R extracted from [T_{p0} - a_{p0}I; B_{p0} - b_{p0}I] satisfies R * R_inv = I_{d-1},
-       proving dim(joint eigenspace) == 1 without any linear solver!
-  5. Companion-matrix projective orders, explicit Hermitian forms H (C^T H C^(q) = H),
-     Kronecker-Weber absolute irreducibility, maximal-subgroup surjectivity, and Goursat U_3(9)^3!
+Checks the dual covector on the relations and evaluates the involution and the dual
+Hecke action at the distinguished prime on the listed basis and sampled generators.
+Checks the supplied matrices, rank witnesses, companion orders and Hermitian forms
+without Gaussian elimination. Use export_certificates.py --check to reconstruct the
+quotient basis and all operators from the modular-symbol presentation.
 """
 import itertools
 import json
@@ -322,6 +310,8 @@ def verify_one(path):
     assert mat_mul_F(A, Aq, F) == Id
     v = ec["primal_eigenvector"]
     phi_b = ec["dual_covector_basis"]
+    assert len(basis_mats) == len(v) == len(phi_b) == d
+    assert phi_b == [eval_phi(M0) for M0 in basis_mats], "Dual covector does not agree on the listed basis"
     assert any(x != 0 for x in v)
     dot = 0
     for i in range(d): dot = ADD[dot][MUL[phi_b[i]][v[i]]]
@@ -344,8 +334,6 @@ def verify_one(path):
     assert R_ext == rw["R"]
     Im1 = [[1 if i == j else 0 for j in range(d - 1)] for i in range(d - 1)]
     assert mat_mul_F(R_ext, rw["R_inv"], F) == Im1 and mat_mul_F(rw["R_inv"], R_ext, F) == Im1
-    print(f"  [4] Matrix certs (A*A^(q)=I_{d}, R*R_inv=I_{d-1} => EXACT dim ker = 1, ZERO solver): PASS")
-
     # 5. Check ALL certificate primes (commutativity, intertwining, companion orders, Hermitian forms)!
     orders_summary = {}
     for ps, hd in ec["hecke"].items():
@@ -360,6 +348,8 @@ def verify_one(path):
         Tpv = mat_mul_F(Tp, [[x] for x in v], F)
         Bpv = mat_mul_F(Bp, [[x] for x in v], F)
         assert all(Tpv[i][0] == MUL[ap][v[i]] and Bpv[i][0] == MUL[bp][v[i]] for i in range(d))
+        assert mat_mul_F([phi_b], Tp, F) == [[MUL[ap][x] for x in phi_b]]
+        assert mat_mul_F([phi_b], Bp, F) == [[MUL[bp][x] for x in phi_b]]
         # Companion matrix & roots & projective order & Hermitian form:
         t1 = ap if (F["p"] == 2 or p % 3 == 1) else NEG[ap]
         t2 = bp if (F["p"] == 2 or p % 3 == 1) else NEG[bp]
@@ -397,7 +387,8 @@ def verify_one(path):
         assert 19 not in kw_primes
         assert any(po == 19 and nr == 0 for po, nr in orders_summary.values())
         assert any(57 % po != 0 and nr == 3 for po, nr in orders_summary.values())
-    print(f"  [5] All primes verified (companion orders, Hermitian forms, KW={kw_primes}, full {grp}): PASS")
+    print(f"  [4] Supplied matrix identities and one-dimensional joint eigenspace at p={p0}: PASS")
+    print(f"  [5] Companion orders, Hermitian forms and numerical conditions for {grp}: PASS")
     print(f"      Orders (p: (proj_ord, nroots)): {orders_summary}  [{time.time()-t0:.2f}s]")
     return grp, N, orders_summary
 
@@ -423,8 +414,8 @@ def main():
     print(f"GOURSAT U_3(9)^3 CHECK (p = 2, 13, all 6 polynomials separable, zero Jordan ambiguity):")
     for fn, sig in u39_sigs:
         print(f"  {fn}: (ord_2, ord_13) = {sig}")
-    print("  Pairwise distinct -> Gal(K_1 K_2 K_3 / Q) == U_3(9)^3 : PASS!")
-    print("ALL FOUR CERTIFICATES VERIFIED 100% WITH ZERO LINEAR SOLVING!")
+    print("  Pairwise distinct companion-order pairs: PASS")
+    print("Fast checks passed for all four certificates.")
     print(f"{'='*74}")
 
 

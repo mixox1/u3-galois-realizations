@@ -19,7 +19,7 @@ P2<t2> := PolynomialRing(GF(2));
 K64<a64> := ext<GF(2) | t2^6 + t2 + 1>;
 i2k64 := [&+[((x div 2^i) mod 2) * a64^i : i in [0..5]] : x in [0..63]];
 
-procedure RunAllMagmaChecks()
+procedure RunAllMagmaChecks(VerifyCertMagma)
 """)
 
 for fn in files:

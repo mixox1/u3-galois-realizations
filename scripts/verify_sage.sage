@@ -117,7 +117,9 @@ u39 = []
 for fn in ["u3_9_N181_class1.json", "u3_9_N181_class2.json", "u3_9_N281_class1.json", "u3_8_N223_class1.json"]:
     grp, ords = verify_cert_sage(os.path.join(cert_dir, fn))
     if grp == "U_3(9)":
-        assert ords[2][1] in (0, 3) and ords[13][1] in (0, 3)
-        u39.append((ords[2][0], ords[13][0]))
+        order2, _, roots2 = ords[2]
+        order13, _, roots13 = ords[13]
+        assert roots2 in (0, 3) and roots13 in (0, 3)
+        u39.append((order2, order13))
 assert len(set(u39)) == 3
-print("\nALL SAGEMATH NATIVE CHECKS PASSED 100% (U_3(9), U_3(9)^3, U_3(8))!")
+print("\nSageMath matrix and polynomial checks passed for all four certificates.")

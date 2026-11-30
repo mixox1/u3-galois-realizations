@@ -80,6 +80,6 @@ procedure VerifyCertMagma(name, grp, N, char_order, gN, q, K, i2k, chi_idx, A_id
 end procedure;
 
 // Entry point invoked after loading /tmp/u3_certs.m:
-RunAllMagmaChecks();
-printf "\nALL MAGMA NATIVE CHECKS PASSED 100%%!\n";
+RunAllMagmaChecks(VerifyCertMagma);
+printf "\nMagma matrix and polynomial checks passed for all four certificates.\n";
 quit;

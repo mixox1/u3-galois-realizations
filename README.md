@@ -1,8 +1,11 @@
-# Machine-Verified Certificates for Realizing $U_3(9)$, $U_3(9)^3$, and $U_3(8)$ over $\mathbb{Q}$
+# Realizing $U_3(9)$, $U_3(9)^3$, and $U_3(8)$ over $\mathbb{Q}$
 
-This repository contains complete, self-contained **dual + primal certificates** and independent verifiers (Python 3 stdlib, SageMath, Magma, and zero-dependency Lean 4) for the realization of:
-- **$U_3(9) = \mathrm{PSU}_3(\mathbb{F}_9)$** (order $42{,}573{,}600$) — **three pairwise non-isomorphic realizations** over $\mathbb{Q}$, unramified outside $\{3, 181\}$ (two classes on $\Gamma_0(181, \chi_{10})$) and $\{3, 281\}$ (one class on $\Gamma_0(281, \chi_{10})$), whose compositum realizes **$U_3(9)^3$** over $\mathbb{Q}$;
+The [manuscript](paper/u3_galois.pdf) establishes the following realizations under the automorphic input stated in Theorems 1.1–1.2.
+
+- **$U_3(9) = \mathrm{PSU}_3(\mathbb{F}_9)$** (order $42{,}573{,}600$) — **three pairwise non-isomorphic realizations** over $\mathbb{Q}$, unramified outside $\{3, 181\}$ (two classes on $\Gamma_0(181, \chi_{10})$) and $\{3, 281\}$ (one class on $\Gamma_0(281, \chi_{10})$), whose compositum realizes **$U_3(9)^3$** over $\mathbb{Q}$.
 - **$U_3(8) = \mathrm{PSU}_3(\mathbb{F}_8)$** (order $5{,}515{,}776$) — realized over $\mathbb{Q}$, unramified outside $\{2, 223\}$ (on $\Gamma_0(223, \chi_3)$).
+
+The repository provides code to reconstruct the four modular-symbol computations and several ways to check the resulting certificates. The passage from Hecke eigenclasses to Galois representations and the identification of the Galois groups are proved in the manuscript.
 
 ## Repository Layout
 
@@ -19,56 +22,71 @@ u3-galois-realizations/
 ├── scripts/
 │   ├── export_certificates.py  # Generates all 4 JSON certificates from scratch
 │   ├── sl3_sharbly.py          # Modular-symbol routines used by the exporter
-│   ├── verify_certificates.py  # Standalone ZERO-SOLVER verifier (pure Python 3 stdlib, ~2s total!)
-│   ├── verify_sage.sage        # Independent native SageMath verifier
+│   ├── verify_certificates.py  # Fast certificate checks without Gaussian elimination
+│   ├── verify_sage.sage        # Matrix and polynomial checks using SageMath
 │   ├── json_to_magma.py        # Converts JSON certificates to Magma loader
-│   ├── verify_magma.m          # Independent native Magma verifier
+│   ├── verify_magma.m          # Matrix and polynomial checks using Magma
 │   └── generate_lean_certs.py  # Generates CompanionCerts, DualCertificates, BykovskiiCerts, VerifiedCertificates
-└── lean4/                      # Zero-dependency Lean 4 (v4.37.0-rc1) package (0 custom axioms, 0 opaque, 0 sorry!)
+└── lean4/                      # Lean 4 (v4.37.0-rc1) package with no external dependencies
     ├── lean-toolchain
     ├── lakefile.lean
     ├── U3Galois.lean
     └── U3Galois/
         ├── FiniteFields.lean         # Verified F_81 & F_64 arithmetic, Frob, Hilbert 90, norm surjectivity, cube roots
-        ├── TauInvolution.lean        # Pure-kernel proofs (0 axioms): tau_N on Gamma_0(N), tau_N^2=id, Corollary 3.2!
-        ├── GroupTheory.lean          # Kronecker-Weber exclusions & BHRD maximal-subgroup checks (pure `decide`)
+        ├── TauInvolution.lean        # Matrix identities and abstract semilinear argument
+        ├── GroupTheory.lean          # Divisibility checks on explicit lists of subgroup orders
         ├── CompanionCerts.lean       # All 16 companion-matrix orders & explicit Hermitian forms
         ├── DualCertificates.lean     # All 4 d x d matrices: A*A^(q)=I_d, intertwining, and R*R^-1=I_{d-1}
-        ├── BykovskiiCerts.lean       # Direct check of all 195,082 3-term Bykovskii relations, W_48 & Ash-Rudolph!
-        └── VerifiedCertificates.lean # Master zero-axiom bundle + live mat3ProjOrder U_3(9)^3 + #print axioms audit
+        ├── BykovskiiCerts.lean       # Three-term relations, signed symmetries and selected dual actions
+        └── VerifiedCertificates.lean # Certificate bundles and dependency audit with #print axioms
 ```
 
-## Quick Verification
+## Reproducing the modular-symbol computations
 
-### 1. Standalone Zero-Solver Python 3 Verifier (~2 seconds, stdlib only)
+Run from the repository root with Python 3.
+
+```bash
+python3 scripts/export_certificates.py --check
+```
+
+This reconstructs the quotient using the three-term relations on all projective points, including points whose signed orbits vanish. It computes the quotient basis, the involution and both Hecke matrices at every recorded prime, then compares each reconstructed certificate with its checked-in JSON. It exits with an error on a mismatch and leaves the existing files intact. The reconstruction takes several minutes.
+
+This check covers the data in the four certificates. The characteristic-zero comparisons and extended statistics in the manuscript are separate computations.
+
+## Checking the supplied certificates
+
+### 1. Fast Python checks
+
 ```bash
 python3 scripts/verify_certificates.py
 ```
-Directly verifies (with **zero Gaussian elimination**):
-- Dirichlet character $\chi$ (even, multiplicative, $\chi^q = \chi^{-1}$);
-- Dual covector $\varphi \ne 0$ killing **all** $N^2 + N + 1$ 3-term Manin/Bykovskii relations (`32,943` / `79,243` / `49,953`) and **all 48** $W_3$ symmetries;
-- Direct Ash–Rudolph checks of $\tilde\tau_N^*(\varphi) = \lambda \varphi$ and $T(p,1)^*, T(p,p)^*$;
-- $A A^{(q)} = I_d$, Hecke commutativity & $\tilde\tau_N$-intertwining, and **$R R^{-1} = I_{d-1}$** (proving $\dim \ker = 1$ exactly!);
-- Companion-matrix projective orders, explicit non-degenerate Hermitian forms, Kronecker–Weber exclusions, maximal-subgroup surjectivity, and Goursat linear disjointness for $U_3(9)^3$.
 
-### 2. Independent SageMath Verification
+The fast script checks the character, the dual covector on the relations, and the involution and dual Hecke action at the distinguished prime on the listed basis and sampled generators. It verifies the one-dimensional joint eigenspace for the supplied matrices using an explicit rank witness. It also checks the companion orders, Hermitian forms and numerical conditions used in the group-theoretic argument. Use the reconstruction command above to check the quotient basis and the provenance of the supplied matrices.
+
+### 2. SageMath matrix and polynomial checks
+
 ```bash
 sage scripts/verify_sage.sage
 ```
 
-### 3. Independent Magma Verification
+### 3. Magma matrix and polynomial checks
+
 ```bash
 python3 scripts/json_to_magma.py > /tmp/u3_certs.m
 magma /tmp/u3_certs.m scripts/verify_magma.m
 ```
 
-### 4. Lean 4 Verification (0 Custom Axioms, 0 `opaque`, 0 `sorry`, `#print axioms`)
+### 4. Lean 4 certificate checks
+
 ```bash
 cd lean4
 lake build
 ```
 
-### 5. LaTeX Manuscript Compilation
+The Lean package checks finite certificates and proves abstract matrix and semilinear identities. The finite checks use `native_decide`, and the build prints the resulting dependencies via `#print axioms`. The global identity for the actual Hecke operators, the attachment of Galois representations and the use of subgroup classifications are part of the written proof.
+
+### 5. LaTeX manuscript compilation
+
 ```bash
 cd paper
 pdflatex u3_galois.tex
@@ -84,6 +102,6 @@ python3 scripts/export_certificates.py
 python3 scripts/generate_lean_certs.py
 ```
 
-## Honest External Dependency Ledger
+## External results
 - **Classical unconditional theorems:** Borel–Serre (1973, Thm. 11.4.2), Bykovskii (2003) / Church–Putman (2017, Thm. B), Chenevier (2014, Thm. 2.12), Brauer–Nesbitt (Curtis–Reiner Thm. 30.16), Kronecker–Weber, non-abelian Hilbert 90, Mitchell (1911) / Hartley (1925) / Bray–Holt–Roney-Dougal (2013, Tables 8.5–8.6), Goursat's Lemma.
-- **Scholze (2015, *Annals of Math.* 182, Thm. 1.0.3 / Thm. 5.4.1 / Cor. 5.4.3) for $F = \mathbb{Q}$:** Exact same theorem used in Shaska (`I-AIMS:2026.0046`, Nov 2026) for $L_3(8)$. Strictly speaking, for torsion classes over $F = \mathbb{Q}$, Scholze's Thm. 1.0.3 cites Arthur's endoscopic classification for $\mathrm{Sp}_6$ (2013); after Mœglin–Waldspurger (2016) and Atobe–Gan–Ichino–Kaletha–Mínguez–Shin (arXiv:2410.13504, 2024), the sole remaining unproved technical hypothesis in Arthur's book is the twisted weighted fundamental lemma.
+- Over $\mathbb Q$, the Galois attachment uses Theorems 1.0.3 and 5.4.1 and Corollary 5.4.3 of Scholze, with the dependence on Arthur discussed in Remark 5.4.6. Section 6 of the manuscript discusses this input and Halleck-Dubé's preprint on the twisted weighted fundamental lemma. [Scholze (2015)](https://doi.org/10.4007/annals.2015.182.3.3), [Halleck-Dubé, §1.14](https://arxiv.org/abs/2611.26750v1)

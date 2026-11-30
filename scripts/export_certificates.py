@@ -16,6 +16,7 @@ Each JSON certificate includes:
     certifying dim(eigenspace) == 1 with ZERO Gaussian elimination!
   - Explicit 3x3 companion matrices and explicit non-degenerate Hermitian forms H (C^T H C^(q) = H)!
 """
+import argparse
 import json
 import time
 from collections import defaultdict
@@ -250,7 +251,7 @@ def cubic_info(t1, t2, d, F):
     return rts, C, pord, H
 
 
-def build_space_and_export(N, order, F, cert_primes, target_specs):
+def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):
     t0 = time.time()
     ADD, SUB, NEG, MUL, INV, CONJ = F.ADD, F.SUB, F.NEG, F.MUL, F.INV, F.CONJ
     gN = primitive_root(N)
@@ -313,28 +314,26 @@ def build_space_and_export(N, order, F, cert_primes, target_specs):
     num_gens = len(gen_reps)
 
     pivots = {}
-    for gid, c in enumerate(gen_reps):
-        M0 = lifts[c]
-        for wm, eps in W3_PLUS:
-            Mw = mat_mul_Z(M0, wm)
-            row = defaultdict(int)
-            for Mt in (Mw, mat_mul_Z(Mw, U_MAT), mat_mul_Z(Mw, U2_MAT)):
-                cx, ch = coset_and_chi(Mt)
-                g, s = coset_to_gen[cx]
-                if g != -1: row[g] = ADD[row[g]][MUL[ch][s]]
-            row = {k: v for k, v in row.items() if v}
-            while row:
-                col = min(row.keys())
-                if col in pivots:
-                    f = row[col]; prow = pivots[col]
-                    for k, v in prow.items():
-                        nv = SUB[row.get(k, 0)][MUL[f][v]]
-                        if nv == 0: row.pop(k, None)
-                        else: row[k] = nv
-                else:
-                    iv = INV[row[col]]
-                    if iv != 1: row = {k: MUL[v][iv] for k, v in row.items()}
-                    pivots[col] = row; break
+    # A three-term relation can still constrain other orbits when its first symbol vanishes.
+    for M0 in lifts:
+        row = defaultdict(int)
+        for Mt in (M0, mat_mul_Z(M0, U_MAT), mat_mul_Z(M0, U2_MAT)):
+            cx, ch = coset_and_chi(Mt)
+            g, s = coset_to_gen[cx]
+            if g != -1: row[g] = ADD[row[g]][MUL[ch][s]]
+        row = {k: v for k, v in row.items() if v}
+        while row:
+            col = min(row.keys())
+            if col in pivots:
+                f = row[col]; prow = pivots[col]
+                for k, v in prow.items():
+                    nv = SUB[row.get(k, 0)][MUL[f][v]]
+                    if nv == 0: row.pop(k, None)
+                    else: row[k] = nv
+            else:
+                iv = INV[row[col]]
+                if iv != 1: row = {k: MUL[v][iv] for k, v in row.items()}
+                pivots[col] = row; break
 
     free_cols = [j for j in range(num_gens) if j not in pivots]
     dim = len(free_cols)
@@ -595,14 +594,25 @@ def build_space_and_export(N, order, F, cert_primes, target_specs):
             },
         }
         out_path = OUT_DIR / fname
-        with out_path.open("w", encoding="utf-8") as f:
-            json.dump(cert, f)
-        sz_kb = out_path.stat().st_size / 1024
-        print(f"  EXPORTED {fname} ({sz_kb:.1f} KB) | orders={fc['orders_sig']} | dual_tau_lam={fc['dual_tau_lambda']}", flush=True)
+        if check:
+            with out_path.open(encoding="utf-8") as f:
+                recorded = json.load(f)
+            if recorded != cert:
+                raise SystemExit(f"{fname}: reconstructed certificate differs from the recorded data")
+            print(f"  MATCH {fname}", flush=True)
+        else:
+            with out_path.open("w", encoding="utf-8") as f:
+                json.dump(cert, f)
+            sz_kb = out_path.stat().st_size / 1024
+            print(f"  EXPORTED {fname} ({sz_kb:.1f} KB) | orders={fc['orders_sig']} | dual_tau_lam={fc['dual_tau_lambda']}", flush=True)
 
 
 def main():
-    OUT_DIR.mkdir(exist_ok=True)
+    parser = argparse.ArgumentParser(description="Reconstruct the four modular-symbol certificates.")
+    parser.add_argument("--check", action="store_true", help="Compare with the existing JSON files without overwriting them.")
+    args = parser.parse_args()
+    if not args.check:
+        OUT_DIR.mkdir(exist_ok=True)
     F81 = FieldF81()
     F64 = FieldF64()
 
@@ -611,6 +621,7 @@ def main():
     build_space_and_export(
         N=181, order=10, F=F81,
         cert_primes=[2, 11, 13, 23],
+        check=args.check,
         target_specs={
             "group": "U_3(9)",
             "singer_prime": 2,
@@ -624,6 +635,7 @@ def main():
     build_space_and_export(
         N=281, order=10, F=F81,
         cert_primes=[2, 7, 11, 13, 37],
+        check=args.check,
         target_specs={
             "group": "U_3(9)",
             "singer_prime": 7,
@@ -637,6 +649,7 @@ def main():
     build_space_and_export(
         N=223, order=3, F=F64,
         cert_primes=[3, 5, 13],
+        check=args.check,
         target_specs={
             "group": "U_3(8)",
             "singer_prime": 3,
@@ -645,7 +658,10 @@ def main():
             "filenames": ["u3_8_N223_class1.json"],
         },
     )
-    print("\nALL FOUR CERTIFICATES EXPORTED & SELF-VERIFIED!", flush=True)
+    if args.check:
+        print("\nAll four reconstructed certificates match the recorded data.", flush=True)
+    else:
+        print("\nExported all four certificates.", flush=True)
 
 
 if __name__ == "__main__":
