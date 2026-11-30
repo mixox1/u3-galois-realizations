@@ -1,0 +1,12 @@
+/.agents/
+/.aws/
+/.codex/
+/lean4/.lake/
+/paper/*.aux
+/paper/*.fdb_latexmk
+/paper/*.fls
+/paper/*.log
+/paper/*.out
+/paper/*.synctex.gz
+__pycache__/
+*.py[cod]

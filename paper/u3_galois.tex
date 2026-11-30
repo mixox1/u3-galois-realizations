@@ -1,0 +1,946 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+
+% Omit local build metadata from pdfLaTeX output.
+\ifdefined\pdfinfoomitdate
+  \pdfinfoomitdate=1
+  \pdfsuppressptexinfo=15
+  \pdftrailerid{}
+\fi
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\St}{\mathrm{St}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\GU}{\mathrm{GU}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\PGU}{\mathrm{PGU}}
+\newcommand{\PSU}{\mathrm{PSU}}
+\newcommand{\GSp}{\mathrm{GSp}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\OO}{\mathrm{O}}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\Frob}{\mathrm{Frob}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\Norm}{\mathrm{N}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\cof}{\mathrm{cof}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\Sz}{\mathrm{Sz}}
+
+\title[Realizing $U_3(8)$, $U_3(9)$, and $U_3(9)^3$ over $\mathbb{Q}$]{Realizing $U_3(8)$, $U_3(9)$, and $U_3(9)^3$ as Galois Groups over $\mathbb{Q}$ via Torsion Modular Symbols on $\mathrm{SL}_3(\mathbb{Z})$}
+
+\author{}
+\date{November 29, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We construct explicit Hecke eigenclasses in the mod-$\ell$ torsion homology
+$H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$ of congruence subgroups of $\SL_3(\Z)$
+that give rise, via Scholze's theorem on Galois representations attached to torsion
+cohomology classes of $\GL_n$ over $\Q$, to realizations of the finite simple unitary
+groups $U_3(9) = \PSU_3(\F_9)$ (order $42{,}573{,}600$), its direct cube $U_3(9)^3$,
+and $U_3(8) = \PSU_3(\F_8)$ (order $5{,}515{,}776$) as Galois groups over $\Q$.
+Two of the three finite simple groups of order $\le 10^8$ remaining open for the Inverse
+Galois Problem over $\Q$ as of late 2026 are thereby addressed under the same automorphic
+foundation (Scholze's theorem for $\GL_3/\Q$, conditional on Arthur's endoscopic
+classification for $\Sp_6$ and the remaining twisted weighted fundamental lemma) used in
+the recent realization of $L_3(8)$.
+
+The central structural ingredient is an elementary global $\sigma_q$-semilinear
+involution $\tilde\tau_N([M] \otimes c) = [D_N (M^T)^{-1}] \otimes c^q$
+($D_N = \diag(1,1,N)$) acting on $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$
+whenever $\chi$ is an even Dirichlet character satisfying $\chi^q = \chi^{-1}$.
+We prove unconditionally that $\tilde\tau_N \circ T(p,1) = \chi(p)\,T(p,p) \circ \tilde\tau_N$
+for \emph{every} prime $p \nmid N$, forcing any $1$-dimensional $\tilde\tau_N$-invariant
+Hecke eigenspace---even of pure mod-$\ell$ torsion---to satisfy $b_p = \chi(p)^{-1} a_p^q$
+for all $p \nmid \ell N$ and therefore constraining the attached mod-$\ell$ Galois
+representation into $\GU_3(\F_q)$. Explicit computations at
+$(\ell, N, \chi) = (3, 181, \chi_{10})$ (two independent classes),
+$(3, 281, \chi_{10})$, and $(2, 223, \chi_3)$, backed by zero-solver dual-covector
+and inverse-submatrix certificates, establish full surjectivity onto $U_3(9)$,
+$U_3(9)^3$, and $U_3(8)$.
+\end{abstract}
+
+\maketitle
+
+%% =============================================================================
+\section{Introduction}
+%% =============================================================================
+
+The Inverse Galois Problem over $\Q$ asks whether every finite group occurs as the Galois
+group of a finite Galois extension $K/\Q$. A widely tracked benchmark is the catalog of
+non-abelian finite simple groups of order at most $10^8$ (see Zywina \cite{Zywina2025}).
+Following the 2026 realizations of $M_{23}$, $U_3(4)$, and $L_3(8) = \PSL_3(\F_8)$
+(the last by Shaska \cite{Shaska2026} via mod-$2$ torsion cohomology of $\Gamma_0(q) \subset \SL_3(\Z)$
+and Scholze's theorem \cite{Scholze2015}), precisely three finite simple groups of order
+$\le 10^8$ remained open:
+\[
+  U_3(8) \quad (|U_3(8)| = 5{,}515{,}776), \qquad
+  \Sz(32) \quad (|\Sz(32)| = 32{,}537{,}600), \qquad
+  U_3(9) \quad (|U_3(9)| = 42{,}573{,}600).
+\]
+
+A key obstruction to capturing finite simple \emph{unitary} groups $U_3(q) = \PSU_3(\F_q)$
+from mod-$\ell$ torsion classes on $\SL_3(\Z)$ is global unitarity. For a characteristic-zero
+cuspidal automorphic representation $\pi$ of $\GL_3(\A_\Q)$ with unitary central character,
+unitarity gives $\pi^\vee \cong \bar\pi$, so the Hecke eigenvalues satisfy
+$b_p = \omega_\pi(p)\,\overline{a_p}$ for all unramified primes $p$. For pure mod-$\ell$
+torsion classes, however, no Petersson inner product or characteristic-zero strong
+multiplicity one is available: observing $b_p = \chi(p)^{-1} a_p^q$ at finitely many primes
+does not by itself prove that the Galois image preserves a Hermitian form.
+
+In this paper we resolve that obstruction via an elementary global semilinear involution
+$\tilde\tau_N$ on $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$ whenever $\chi$ is an
+even Dirichlet character of conductor $N$ satisfying $\chi(u)^q = \chi(u)^{-1}$ for all
+$u \in (\Z/N\Z)^\times$ (Section~\ref{sec:tau}). Combining $\tilde\tau_N$ with explicit
+modular-symbol computations and Scholze's theorem \cite{Scholze2015} yields our two main
+results.
+
+\begin{theorem}[Realization of $U_3(9)$ and $U_3(9)^3$ over $\Q$]
+\label{thm:U3_9}
+Assuming Scholze's theorem for torsion cohomology of $\GL_3/\Q$
+\cite[Theorem~1.0.3, Theorem~5.4.1, Corollary~5.4.3]{Scholze2015}
+(see Section~\ref{sec:dependencies} for the precise dependence on Arthur's endoscopic
+classification \cite{Arthur2013}), there exist:
+\begin{enumerate}
+  \item two non-isomorphic Galois extensions $K_1, K_2 / \Q$ with
+        $\Gal(K_i/\Q) \cong U_3(9)$, both unramified outside $\{3, 181\}$, arising from
+        Hecke eigenclasses in $H_0(\Gamma_0(181), \St_3 \otimes \F_{81}(\chi_{10}))$;
+  \item a third Galois extension $K_3 / \Q$ with $\Gal(K_3/\Q) \cong U_3(9)$, unramified
+        outside $\{3, 281\}$, arising from a Hecke eigenclass in
+        $H_0(\Gamma_0(281), \St_3 \otimes \F_{81}(\chi_{10}))$.
+\end{enumerate}
+The fields $K_1, K_2, K_3$ are pairwise linearly disjoint over $\Q$, and hence the compositum
+$K_1 K_2 K_3 / \Q$ realizes the direct cube $U_3(9)^3$ as a Galois group over $\Q$.
+\end{theorem}
+
+\begin{theorem}[Realization of $U_3(8)$ over $\Q$]
+\label{thm:U3_8}
+Under the same assumption \cite[Theorem~1.0.3, Corollary~5.4.3]{Scholze2015}, there exists
+a Galois extension $L/\Q$ with $\Gal(L/\Q) \cong U_3(8)$, unramified outside $\{2, 223\}$,
+arising from a Hecke eigenclass in
+$H_0(\Gamma_0(223), \St_3 \otimes \F_{64}(\chi_3))$.
+\end{theorem}
+
+\begin{remark}[Transparent status of external dependencies]
+We emphasize upfront that every algebraic, group-theoretic, homological, and computational
+step in this paper is completely unconditional, \emph{except} for the invocation of
+Scholze's theorem \cite[Theorem~1.0.3]{Scholze2015} for torsion classes on $\GL_3$ over
+the totally real field $\Q$. As noted in \cite{Scholze2015}, the totally real case relies
+on Arthur's endoscopic classification \cite{Arthur2013} for $\Sp_6$. Following the
+unconditional stabilization of the twisted trace formula by M\oe glin--Waldspurger
+\cite{MoeglinWaldspurger2016} and the proof of the local intertwining relations by
+Atobe--Gan--Ichino--Kaletha--M\'inguez--Shin \cite{AGIKMS2024}, the sole remaining unproved
+technical input in Arthur's book has been the twisted weighted fundamental lemma. While this
+manuscript was being finalized, Halleck-Dub\'e \cite{HalleckDube2026} posted a preprint
+proving the weighted fundamental lemma for quasi-split reductive groups and deducing the
+twisted weighted fundamental lemma required by \cite{MoeglinWaldspurger2016}; once verified
+and peer-reviewed, this would render \cite{Arthur2013} and hence Theorems~\ref{thm:U3_9} and
+\ref{thm:U3_8} completely unconditional. Regardless of the status of \cite{HalleckDube2026},
+Theorems~\ref{thm:U3_9} and \ref{thm:U3_8} stand on the exact same foundation as the
+realization of $L_3(8)$ in \cite{Shaska2026}. See Section~\ref{sec:dependencies} for a
+complete dependency ledger and discussion of characteristic-zero lifts.
+\end{remark}
+
+%% =============================================================================
+\section{Cohomology of $\Gamma_0(N)$, Borel--Serre Duality, and Scholze's Theorem in Characteristics $2$ and $3$}
+\label{sec:bridge}
+%% =============================================================================
+
+Let $\ell \in \{2, 3\}$ be a prime, let $q \in \{8, 9\}$ be a power of $\ell$, and let
+$N \nmid \ell$ be a prime. Let $\Gamma_0(N) \subset \SL_3(\Z)$ denote the congruence
+subgroup of matrices whose bottom row satisfies $(M_{3,1}, M_{3,2}) \equiv (0, 0) \pmod N$.
+Let $\chi : (\Z/N\Z)^\times \to \F_{q^2}^\times$ be an \emph{even} Dirichlet character
+($\chi(-1) = 1$). Write $\St_3 := \tilde{H}_1(\mathcal{T}_3, \Z)$ for the Steinberg module
+of $\SL_3(\Q)$, where $\mathcal{T}_3$ is the spherical Tits building of $\SL_3(\Q)$ (the
+incidence graph of proper nonzero subspaces of $\Q^3$).
+
+We define $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$ as the $\F_{q^2}$-vector space
+of coinvariants of $\St_3 \otimes_\Z \F_{q^2}$ under the left action
+$\gamma \cdot ([M] \otimes c) := [\gamma M] \otimes \chi(\gamma_{3,3})^{-1} c$,
+so that the coinvariant relation reads
+\begin{equation}
+\label{eq:coinv}
+  [\gamma M] \otimes c = [M] \otimes \chi(\gamma_{3,3})\,c \qquad (\gamma \in \Gamma_0(N)).
+\end{equation}
+For any prime $p \nmid N$, let $R_{p,1}$ and $R_{p,p}$ be complete sets of right-coset
+representatives in $M_3(\Z)$ for
+$\Gamma_0(N) \backslash \Gamma_0(N)\,\diag(1,1,p)\,\Gamma_0(N)$ and
+$\Gamma_0(N) \backslash \Gamma_0(N)\,\diag(p,p,1)\,\Gamma_0(N)$, respectively. The Hecke
+operators $T(p,1)$ and $T(p,p)$ act on $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$ by
+\begin{equation}
+\label{eq:hecke}
+  T(p,1)([M] \otimes c) = \sum_{\alpha \in R_{p,1}} [\alpha M] \otimes \chi(\alpha_{3,3})^{-1} c,
+  \qquad
+  T(p,p)([M] \otimes c) = \sum_{\beta \in R_{p,p}} [\beta M] \otimes \chi(\beta_{3,3})^{-1} c.
+\end{equation}
+Since $\alpha\gamma = \gamma'\alpha'$ with $\gamma' \in \Gamma_0(N)$ implies
+$\gamma'_{3,3} \equiv \alpha_{3,3}\gamma_{3,3}(\alpha'_{3,3})^{-1} \pmod N$, both operators
+are well-defined on coinvariants \eqref{eq:coinv}.
+
+Because $\Gamma_0(N)$ has $2$- and $3$-torsion, one cannot apply Borel--Serre duality
+directly to $\Gamma_0(N)$ with $\F_2$ or $\F_3$ coefficients. The following proposition
+constructs a completely canonical, Hecke-equivariant bridge from a neat adelic space $X_K$
+directly onto $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$.
+
+\begin{proposition}[Adelic Borel--Serre bridge and Galois representations]
+\label{prop:bridge}
+Let $\lambda : \T^{\ell N} \to \F_{q^2}$ be a system of Hecke eigenvalues appearing on a
+nonzero simultaneous eigenvector in $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$, with
+$\lambda(T(p,1)) = a_p$ and $\lambda(T(p,p)) = b_p$ for all $p \nmid \ell N$. Assuming
+\cite[Theorem~1.0.3, Theorem~5.4.1, Corollary~5.4.3]{Scholze2015}, there exists a unique
+continuous semisimple Galois representation
+\[
+  \bar\rho : G_{\Q, \{\ell, N\}} \longrightarrow \GL_3(\overline{\F}_\ell),
+\]
+unramified outside $\{\ell, N\}$, such that for every prime $p \nmid \ell N$ the
+characteristic polynomial of $\bar\rho(\Frob_p)$ is
+\begin{equation}
+\label{eq:frob_charpoly}
+  \det\bigl(X I_3 - \bar\rho(\Frob_p)\bigr)
+  = X^3 - a_p X^2 + p\, b_p X - p^3 \chi(p)^{-1} \in \F_{q^2}[X]
+\end{equation}
+(up to replacing $\bar\rho$ by its dual $\bar\rho^\vee$ according to the Frobenius
+normalization; see Remark~\ref{rem:dual_norm}).
+\end{proposition}
+
+\begin{proof}
+Fix an auxiliary prime $r \ge 5$ with $r \nmid \ell N$. Define compact open subgroups
+$K^{(r)} \trianglelefteq K_0(N) \subset \GL_3(\widehat{\Z})$ by
+\[
+  K_0(N)_N = \bigl\{g \in \GL_3(\Z_N) : g_{3,1} \equiv g_{3,2} \equiv 0 \pmod N\bigr\},
+  \qquad
+  K_1(N)_N = \bigl\{g \in K_0(N)_N : g_{3,3} \equiv 1 \pmod N\bigr\},
+\]
+$K(r)_r = \{g \in \GL_3(\Z_r) : g \equiv I_3 \pmod r\}$, and $K^{(r)} := K_1(N) \cap K(r)$
+(with full $\GL_3(\Z_v)$ at all $v \notin \{N, r\}$). Then $K^{(r)}$ is normal in $K_0(N)$
+with finite quotient $G_r := K_0(N)/K^{(r)} \cong (\Z/N\Z)^\times \times \GL_3(\Z/r\Z)$.
+Moreover, $K^{(r)}$ is \emph{neat}: any $g \in \GL_3(\Q) \cap h K^{(r)} h^{-1}$ has
+eigenvalues in $\overline{\Q}_r$ congruent to $1 \pmod r$, and by Minkowski's lemma
+($r \ge 5$) the only root of unity $\equiv 1 \pmod r$ is $1$; hence every arithmetic
+stabilizer $\Gamma_i$ on the connected components of the locally symmetric space
+\[
+  X_{K^{(r)}} := \GL_3(\Q) \backslash \GL_3(\A) / K^{(r)} \cdot \R_{>0} \OO_3(\R)
+\]
+is torsion-free.
+
+Since $n = 3$ is odd, $\OO_3(\R) = \{\pm I_3\} \times \SO_3(\R)$, so
+$\R_{>0}\OO_3(\R) = \R^\times \SO_3(\R)$ and the symmetric space
+$D = \GL_3(\R)/\R^\times \SO_3(\R) \cong \SL_3(\R)/\SO_3(\R)$ is connected of real
+dimension $5$. Every $g \in \GL_3(\R)$ decomposes as $g = (\det g)^{1/3} g_0$ with
+$g_0 \in \SL_3(\R)$ (connected), so $\GL_3(\Q)$ acts \emph{orientation-preservingly} on $D$.
+Consequently, the orientation character in Borel--Serre duality is trivial, and
+\cite[Theorem~11.4.2]{BorelSerre1973} applied componentwise to the torsion-free manifolds
+$\Gamma_i \backslash D$ (with trivial local system $\F_\ell$, tensored up to $\F_{q^2}$)
+yields a canonical $(\T^{rN} \times G_r)$-equivariant isomorphism
+\[
+  H^3(X_{K^{(r)}}, \F_\ell) \otimes_{\F_\ell} \F_{q^2}
+  \;\xrightarrow{\;\sim\;}\;
+  H_0\Bigl(\GL_3(\Q),\; \St_3 \otimes_\Z \F_{q^2}\bigl[\GL_3(\A_f)/K^{(r)}\bigr]\Bigr),
+\]
+where $\T^{rN}$ is the abstract spherical Hecke algebra away from $\{r, N\}$.
+
+Define the character $\psi : K_0(N) \to \F_{q^2}^\times$ by
+$\psi(k) := \chi(k_{N,3,3})^{-1}$; since $\psi$ is trivial on $K^{(r)}$, it factors through
+$G_r$. Taking $(G_r, \psi)$-coinvariants on the right commutes with $\T^{rN}$ (supported
+away from $\{N, r\}$) and is right-exact, giving a $\T^{rN}$-equivariant surjection
+\[
+  \pi_r : H^3(X_{K^{(r)}}, \F_\ell) \otimes_{\F_\ell} \F_{q^2}
+  \;\twoheadrightarrow\;
+  H_0\Bigl(\GL_3(\Q),\; \St_3 \otimes_\Z \F_{q^2}[\GL_3(\A_f)] \otimes_{\F_{q^2}[K_0(N)]} \F_{q^2}(\psi)\Bigr).
+\]
+By strong approximation for $\SL_3$ and $\det(K_0(N)) = \widehat{\Z}^\times$, we have
+$\GL_3(\A_f) = \GL_3(\Q) \cdot K_0(N)$ with
+$\GL_3(\Q) \cap K_0(N) = \Gamma_0(N) \times \{\pm I_3\}$. Because $-I_3$ acts trivially on
+$\St_3$ (being scalar) and trivially on $\F_{q^2}(\psi)$ (since $\chi$ is even), Shapiro's
+lemma identifies the target of $\pi_r$ with $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$
+with coinvariant rule \eqref{eq:coinv}. Under this identification, for any $p \nmid rN$ and
+$\alpha \in R_{p,1}$, the adelic element
+$(\alpha^{-1})_p \times 1^p = (\alpha^{-1})_{\mathrm{diag}} \cdot (1_p \times \alpha^p)$
+sends $[M] \otimes (1 \otimes c)$ to $[\alpha M] \otimes (1 \otimes \psi(\alpha)c) =
+[\alpha M] \otimes \chi(\alpha_{3,3})^{-1} c$, matching \eqref{eq:hecke} identically;
+likewise the central operator $T_{p,3}$ corresponding to $(p^{-1} I_3)_p \times 1^p$ acts as
+$[p M] \otimes \psi(p I_3)c = [M] \otimes \chi(p)^{-1} c$.
+
+Because $\pi_r$ is a $\T^{rN}$-equivariant surjection of finite-dimensional vector spaces,
+the induced homomorphism of finite commutative Hecke algebras
+$\T_{H^3(X_{K^{(r)}})} \twoheadrightarrow \T_{H_0(\Gamma_0(N))}$ is surjective, so $\lambda$
+defines a maximal ideal $\mathfrak{m}_r = \ker(\lambda) \subset \T_{H^3(X_{K^{(r)}})}$.
+In \cite[Theorem~5.4.1]{Scholze2015}, Scholze constructs a nilpotent ideal
+$I \subset \T_{H^3(X_{K^{(r)}})}$ and a continuous $3$-dimensional Chenevier determinant
+$D : G_{\Q, \{\ell, r, N\}} \to \T_{H^3(X_{K^{(r)}})}/I$ uniformly for all primes $\ell$
+(including $\ell = 2$, cf.\ \cite[Lemma~III.1.3]{Scholze2015}, with no $\ell > n$ restriction).
+Since $\F_{q^2}$ is reduced, $I \subseteq \mathfrak{m}_r$, so $D \bmod \mathfrak{m}_r$ is a
+continuous $3$-dimensional determinant $G_{\Q, \{\ell, r, N\}} \to \overline{\F}_\ell$.
+By Chenevier \cite[Theorem~A, Theorem~2.12]{Chenevier2014} (valid in arbitrary
+characteristic, including $\ell = 2, 3$), this determinant corresponds uniquely to a
+continuous semisimple representation
+$\bar\rho^{(r)} : G_{\Q, \{\ell, r, N\}} \to \GL_3(\overline{\F}_\ell)$ whose Frobenius
+characteristic polynomial at every $p \nmid \ell r N$ is \eqref{eq:frob_charpoly}.
+
+Finally, carrying out the construction for two distinct auxiliary primes $r = 5$ and $r = 7$
+produces representations $\bar\rho^{(5)}$ and $\bar\rho^{(7)}$ with identical Frobenius
+characteristic polynomials at all $p \nmid 35\ell N$. By the Chebotarev density theorem and
+the characteristic-polynomial Brauer--Nesbitt theorem \cite[Theorem~30.16]{CurtisReiner1962}
+(valid in all characteristics), $\bar\rho^{(5)} \cong \bar\rho^{(7)}$, so the common
+representation $\bar\rho$ is unramified at both $5$ and $7$, hence unramified outside
+$\{\ell, N\}$.
+\end{proof}
+
+\begin{remark}[Invariance under dualization and cyclotomic twists; Eisenstein calibration]
+\label{rem:dual_norm}
+Two convention-sensitivity checks confirm that the projective realizations in
+Theorems~\ref{thm:U3_9} and \ref{thm:U3_8} are completely insensitive to Hecke or Frobenius
+normalization conventions (dualizing $\bar\rho \mapsto \bar\rho^\vee$ or twisting by any
+power $\chi_{\mathrm{cyc}}^k$ of the mod-$\ell$ cyclotomic character):
+\begin{enumerate}
+  \item \emph{Direct Eisenstein calibration of \eqref{eq:frob_charpoly}:} For an eigenform
+        $f \in M_2(\Gamma_0(N), \chi)$ with $T_p f = c_p f$ (attached to $\bar\rho_f$ with
+        characteristic polynomial $X^2 - c_p X + p\chi(p)^{-1}$), our computations in
+        Section~\ref{sec:computations} match all Eisenstein eigenvalues in
+        $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$ to the two branches
+        $(a_p, b_p) = (p^2 + c_p,\, p c_p + \chi(p)^{-1})$ and
+        $(1 + p c_p,\, c_p + p^2 \chi(p)^{-1})$, for which \eqref{eq:frob_charpoly} factors
+        identically as $(X - p^2)(X^2 - c_p X + p\chi(p)^{-1})$ and
+        $(X - 1)(X^2 - p c_p X + p^3 \chi(p)^{-1})$, confirming both the dualization and
+        the cyclotomic shift of \eqref{eq:frob_charpoly}.
+  \item \emph{Rigorous invariance under arbitrary $\bar\rho \mapsto \bar\rho^\vee$ and
+        $\bar\rho \mapsto \bar\rho \otimes \chi_{\mathrm{cyc}}^k$:}
+        Scalar multiplication by $\chi_{\mathrm{cyc}}^k(\Frob_p) = p^k \bmod \ell \in \F_\ell^\times$
+        leaves $\mathbb{P}\bar\rho(G_{\Q, \{\ell, N\}}) \subseteq \PGL_3(\overline{\F}_\ell)$,
+        absolute irreducibility, and all projective Frobenius orders strictly unchanged.
+        Moreover, unitary descent is preserved as well: for $\ell = 2$,
+        $\chi_{\mathrm{cyc}} \bmod 2$ is trivial; for $\ell = 3$, $p^k \in \{\pm 1\} \subset \F_9^\times$
+        satisfies $(p^k)^2 = 1$ and $(p^k)^{10} = 1$, so twisting $\bar\rho_0$ by $\chi_{\mathrm{cyc}}^k$
+        replaces $(t_1(p), t_2(p), \chi(p)^{-1})$ by
+        $(t'_1, t'_2, d') = (p^k t_1(p),\, t_2(p),\, p^k \chi(p)^{-1})$, which still satisfies
+        $t'_2 = d'(t'_1)^9$ and $d' \in \mu_{10} = (\mu_{10})^3$. Finally, since every
+        eigenclass satisfies $\bar\rho_0^\vee \cong \bar\rho_0^{(q)}$, dualizing merely
+        applies $\sigma_q \in \Gal(\F_{q^2}/\F_q)$, preserving $\GU_3(\F_q)$, $U_3(q)$, and
+        all projective orders.
+\end{enumerate}
+\end{remark}
+
+%% =============================================================================
+\section{The Global Semilinear Involution $\tilde\tau_N$}
+\label{sec:tau}
+%% =============================================================================
+
+Let $D_N := \diag(1, 1, N) \in \GL_3(\Q)$, and define the automorphism
+$\tau_N : \GL_3(\Q) \to \GL_3(\Q)$ by
+\[
+  \tau_N(g) := D_N (g^T)^{-1} D_N^{-1}.
+\]
+
+\begin{theorem}[Global semilinear involution and Hecke intertwining]
+\label{thm:tau}
+Let $N$ be a prime, $q$ a prime power, and $\chi : (\Z/N\Z)^\times \to \F_{q^2}^\times$
+an even Dirichlet character satisfying $\chi(u)^q = \chi(u)^{-1}$ for all
+$u \in (\Z/N\Z)^\times$ (equivalently, $\ord(\chi) \mid (q + 1)$). Write $\sigma_q(x) = x^q$
+for the involutory Frobenius automorphism of $\F_{q^2}/\F_q$. Then:
+\begin{enumerate}
+  \item $\tau_N^2 = \id_{\GL_3(\Q)}$, $\tau_N(\Gamma_0(N)) = \Gamma_0(N)$, and
+        $\tau_N(\gamma)_{3,3} \equiv \gamma_{3,3}^{-1} \pmod N$ for all $\gamma \in \Gamma_0(N)$.
+  \item The map $\tau_N([M]) := [D_N (M^T)^{-1}]$ is a well-defined involution of the
+        Steinberg module $\St_3 = \tilde{H}_1(\mathcal{T}_3, \Z)$ satisfying
+        $\tau_N([\gamma M]) = [\tau_N(\gamma)\, D_N(M^T)^{-1}]$ for all $\gamma \in \GL_3(\Q)$.
+  \item The assignment $\tilde\tau_N([M] \otimes c) := [D_N(M^T)^{-1}] \otimes c^q$ induces
+        a well-defined $\sigma_q$-semilinear involution ($\tilde\tau_N^2 = \id$) on
+        $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$.
+  \item For \emph{every} prime $p \nmid N$,
+        \begin{equation}
+        \label{eq:intertwine}
+          \tilde\tau_N \circ T(p,1) = \chi(p)\, T(p,p) \circ \tilde\tau_N,
+          \qquad\text{equivalently}\qquad
+          T(p,p) \circ \tilde\tau_N = \chi(p)^{-1}\, \tilde\tau_N \circ T(p,1).
+        \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Directly,
+$\tau_N(\tau_N(g)) = D_N ((D_N (g^T)^{-1} D_N^{-1})^T)^{-1} D_N^{-1} = D_N (D_N^{-1} g D_N) D_N^{-1} = g$.
+If $M \in \Gamma_0(N) \subset \SL_3(\Z)$, then $(M^T)^{-1} = \cof(M) \in \SL_3(\Z)$. Because
+$N \mid M_{3,1}$ and $N \mid M_{3,2}$, the $(1,3)$- and $(2,3)$-cofactors
+$\cof(M)_{1,3} = M_{2,1}M_{3,2} - M_{2,2}M_{3,1}$ and
+$\cof(M)_{2,3} = -(M_{1,1}M_{3,2} - M_{1,2}M_{3,1})$ are both divisible by $N$.
+Conjugating $\cof(M)$ by $D_N = \diag(1,1,N)$ divides entries $(1,3), (2,3)$ by $N$
+(keeping them integral), multiplies entries $(3,1), (3,2)$ by $N$ (placing the matrix in
+$\Gamma_0(N)$), and leaves the $(3,3)$-entry equal to
+$\cof(M)_{3,3} = M_{1,1}M_{2,2} - M_{1,2}M_{2,1}$. Expanding $\det(M) = 1$ along the third
+row mod $N$ gives $1 \equiv M_{3,3}\cof(M)_{3,3} = M_{3,3}\tau_N(M)_{3,3} \pmod N$.
+
+(2) On the spherical Tits building $\mathcal{T}_3$, the assignment
+$\Phi_N(W) := D_N W^\perp$ (where $W^\perp = \{v \in \Q^3 : v^T w = 0\;\forall w \in W\}$)
+swaps lines and planes while preserving incidence, hence defines a simplicial automorphism of
+$\mathcal{T}_3$. It is an involution on every simplex:
+$\Phi_N(\Phi_N(W)) = D_N (D_N W^\perp)^\perp = D_N (D_N^{-1} W) = W$, and satisfies
+$\Phi_N(g W) = D_N (g^T)^{-1} W^\perp = \tau_N(g)\Phi_N(W)$. On an apartment
+$\mathcal{A}(v_1,v_2,v_3)$ spanned by the columns of $M \in \GL_3(\Q)$ with $6$-cycle
+orientation
+\[
+  L_1 \to P_{12} \to L_2 \to P_{23} \to L_3 \to P_{31} \to L_1
+  \qquad (L_i = \Q v_i,\; P_{ij} = \langle v_i, v_j\rangle),
+\]
+orthogonal duality sends $P_{23}^\perp = L_1^*$, $P_{31}^\perp = L_2^*$, $P_{12}^\perp = L_3^*$
+(the lines spanned by the columns of $(M^T)^{-1}$) and maps the $6$-cycle to
+\[
+  P_{23}^* \to L_3^* \to P_{31}^* \to L_1^* \to P_{12}^* \to L_2^* \to P_{23}^*,
+\]
+which is the \emph{exact same} cyclic orientation shifted by three vertices (orientation
+sign $\epsilon_0 = +1$). Hence $\Phi_N$ induces $[M] \mapsto [D_N (M^T)^{-1}]$ on
+$\St_3 = \tilde{H}_1(\mathcal{T}_3, \Z)$ with $\tau_N^2 = +\id$.
+
+(3) For any $\gamma \in \Gamma_0(N)$, part (1) and $\chi^q = \chi^{-1}$ give
+$\chi(\tau_N(\gamma)_{3,3}) = \chi(\gamma_{3,3})^{-1} = \chi(\gamma_{3,3})^q$, so
+\[
+  \tilde\tau_N([\gamma M] \otimes c)
+  = [\tau_N(\gamma) D_N (M^T)^{-1}] \otimes c^q
+  = [D_N (M^T)^{-1}] \otimes \chi(\gamma_{3,3})^q c^q
+  = \tilde\tau_N([M] \otimes \chi(\gamma_{3,3}) c).
+\]
+Thus $\tilde\tau_N$ descends to $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$. Since
+$D_N ((D_N (M^T)^{-1})^T)^{-1} = D_N (D_N^{-1} M) = M$ and $(c^q)^q = c$, we have
+$\tilde\tau_N^2 = \id$.
+
+(4) Fix any prime $p \nmid N$ and any right-coset representatives $R_{p,1}$ for
+$\Gamma_0(N) \backslash \Gamma_0(N)\,\diag(1,1,p)\,\Gamma_0(N)$. For each $\alpha \in R_{p,1}$,
+set
+\[
+  \beta(\alpha) := p\,\tau_N(\alpha) = D_N\,\cof(\alpha)\,D_N^{-1} \in M_3(\Z).
+\]
+Since $\tau_N(\Gamma_0(N)) = \Gamma_0(N)$, $\tau_N^2 = \id$, and
+$p\,\tau_N(\diag(1,1,p)) = \diag(p,p,1)$, the map $\alpha \mapsto \beta(\alpha)$ induces
+a bijection between right cosets $\Gamma_0(N)\backslash\Gamma_0(N)\,\diag(1,1,p)\,\Gamma_0(N)$
+and $\Gamma_0(N)\backslash\Gamma_0(N)\,\diag(p,p,1)\,\Gamma_0(N)$, with inverse
+$\beta \mapsto p\,\tau_N(\beta)$. Expanding $\det(\alpha) = p$ along the bottom row
+$(0, 0, \alpha_{3,3}) \pmod N$ gives
+\[
+  p = \det(\alpha) \equiv \alpha_{3,3}\,\cof(\alpha)_{3,3} = \alpha_{3,3}\,\beta(\alpha)_{3,3} \pmod N,
+\]
+whence $\chi(\alpha_{3,3}) = \chi(p)\,\chi(\beta(\alpha)_{3,3})^{-1}$. Because scalar
+matrices $p I_3$ act trivially on $\mathcal{T}_3$ and $\St_3$, we have
+$[\tau_N(\alpha) X] = [p\,\tau_N(\alpha) X] = [\beta(\alpha) X]$. Applying $\tilde\tau_N$
+to \eqref{eq:hecke} yields
+\begin{align*}
+  \tilde\tau_N\bigl(T(p,1)([M]\otimes c)\bigr)
+  &= \sum_{\alpha \in R_{p,1}} [\tau_N(\alpha) D_N(M^T)^{-1}] \otimes \bigl(\chi(\alpha_{3,3})^{-1} c\bigr)^q \\
+  &= \sum_{\alpha \in R_{p,1}} [\beta(\alpha) D_N(M^T)^{-1}] \otimes \chi(\alpha_{3,3})\, c^q \\
+  &= \chi(p) \sum_{\beta \in R_{p,p}} [\beta D_N(M^T)^{-1}] \otimes \chi(\beta_{3,3})^{-1} c^q
+   = \chi(p)\, T(p,p)\bigl(\tilde\tau_N([M]\otimes c)\bigr).
+\end{align*}
+Multiplying on the left by $\tilde\tau_N$ (noting $\chi(p)^q = \chi(p)^{-1}$) gives the
+equivalent form $T(p,p)\circ\tilde\tau_N = \chi(p)^{-1}\,\tilde\tau_N\circ T(p,1)$.
+\end{proof}
+
+\begin{corollary}[Automatic global unitarity of $1$-dimensional eigenspaces]
+\label{cor:unitary}
+Suppose $v \in H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$ spans a $1$-dimensional
+joint eigenspace of $T(p_0,1)$ and $T(p_0,p_0)$ at a single good prime $p_0 \nmid N$, with
+eigenvalues $(a_{p_0}, b_{p_0})$ satisfying $b_{p_0} = \chi(p_0)^{-1} a_{p_0}^q$. Then:
+\begin{enumerate}
+  \item $v$ is a simultaneous eigenvector of $T(p,1)$ and $T(p,p)$ for \emph{all} $p \nmid N$;
+  \item $\tilde\tau_N(v) = \lambda v$ for a unique $\lambda \in \F_{q^2}^\times$ with $\lambda^{q+1} = 1$;
+  \item its Hecke eigenvalues $(a_p, b_p)$ satisfy $b_p = \chi(p)^{-1} a_p^q$ for \emph{all} primes $p \nmid N$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Because the spherical Hecke algebra $\T^N$ is commutative, every $T(p,1), T(p,p)$ stabilizes
+the $1$-dimensional eigenspace $\F_{q^2}\cdot v$, giving (1). By \eqref{eq:intertwine},
+$T(p_0,p_0)(\tilde\tau_N v) = \chi(p_0)^{-1} a_{p_0}^q (\tilde\tau_N v) = b_{p_0}(\tilde\tau_N v)$,
+and similarly
+$T(p_0,1)(\tilde\tau_N v) = \chi(p_0)^{-1} b_{p_0}^q (\tilde\tau_N v) =
+\chi(p_0)^{-1} \chi(p_0)^{-q} a_{p_0}^{q^2}(\tilde\tau_N v) = a_{p_0}(\tilde\tau_N v)$.
+Since $\tilde\tau_N v \ne 0$ lies in the same $1$-dimensional eigenspace,
+$\tilde\tau_N v = \lambda v$ for some $\lambda \in \F_{q^2}^\times$, and
+$v = \tilde\tau_N^2 v = \lambda^{q+1} v$ gives $\lambda^{q+1} = 1$. Finally, for any $p \nmid N$,
+applying \eqref{eq:intertwine} to $v$ gives
+$b_p \lambda v = T(p,p)(\tilde\tau_N v) = \chi(p)^{-1} a_p^q \lambda v$, hence
+$b_p = \chi(p)^{-1} a_p^q$.
+\end{proof}
+
+%% =============================================================================
+\section{Irreducibility, Unitary Descent, and Surjectivity onto $U_3(q)$}
+\label{sec:galois}
+%% =============================================================================
+
+Let $\bar\rho : G_{\Q, \{\ell, N\}} \to \GL_3(\overline{\F}_\ell)$ be attached by
+Proposition~\ref{prop:bridge} to a $1$-dimensional eigenclass satisfying
+Corollary~\ref{cor:unitary}. Define the cyclotomic twist
+\[
+  \bar\rho_0 := \bar\rho \otimes \chi_{\mathrm{cyc}}^{-1} : G_{\Q, \{\ell, N\}} \longrightarrow \GL_3(\overline{\F}_\ell)
+\]
+(note that for $\ell = 2$, $\chi_{\mathrm{cyc}} \bmod 2$ is trivial, so $\bar\rho_0 = \bar\rho$;
+for $\ell = 3$, $\chi_{\mathrm{cyc}}(\Frob_p) = p \bmod 3 \in \{\pm 1\}$).
+For every prime $p \nmid \ell N$, the characteristic polynomial of $\bar\rho_0(\Frob_p)$ is
+\begin{equation}
+\label{eq:Pp}
+  P_p(X) := \det\bigl(X I_3 - \bar\rho_0(\Frob_p)\bigr)
+  = X^3 - t_1(p) X^2 + t_2(p) X - \chi(p)^{-1} \in \F_{q^2}[X],
+\end{equation}
+where $t_1(p) = p^{-1} a_p$ and $t_2(p) = p^{-1} b_p$. Because $p^{-1} \in \F_\ell^\times$ is
+fixed by $\sigma_q$, Corollary~\ref{cor:unitary} gives $t_2(p) = \chi(p)^{-1} t_1(p)^q$ for
+all $p \nmid \ell N$.
+
+\begin{proposition}[Absolute irreducibility via Kronecker--Weber]
+\label{prop:irred}
+Suppose there exists a prime $p_0 \nmid \ell N$ such that $P_{p_0}(X)$ is irreducible over
+$\F_{q^2}$ with companion matrix of projective order $r_0$, where $r_0$ is a prime not
+dividing $(\ell - 1) N (N - 1)$ (or $N(N - 1)$ when $\ell = 2$). Then $\bar\rho_0$ is
+absolutely irreducible over $\overline{\F}_\ell$.
+\end{proposition}
+
+\begin{proof}
+Suppose $\bar\rho_0$ were reducible over $\overline{\F}_\ell$. Since $\dim \bar\rho_0 = 3$,
+$\bar\rho_0$ must contain a $1$-dimensional constituent
+$\psi : G_{\Q, \{\ell, N\}} \to \overline{\F}_\ell^\times$. By the Kronecker--Weber theorem,
+$\psi$ factors through $(\Z/\ell^a N^b \Z)^\times$ for some $a, b \ge 1$. Because
+$\overline{\F}_\ell^\times$ has no $\ell$-torsion, every prime divisor of $\ord(\psi)$
+divides $(\ell - 1) N (N - 1)$ (excluding $\ell$). On the other hand, since $P_{p_0}(X)$ is
+irreducible over $\F_{q^2}$ with projective order $r_0$, any root $\beta \in \F_{q^6}^\times$
+of $P_{p_0}(X)$ satisfies $\ord(\beta/\beta^{q^2}) = r_0$, so $r_0 \mid \ord(\beta)$. Since
+$r_0 \nmid (\ell - 1) N (N - 1)$, no root of $P_{p_0}(X)$ can equal $\psi(\Frob_{p_0})$, a
+contradiction.
+\end{proof}
+
+\begin{proposition}[Descent to $\GU_3(\F_q)$ and $\PSU_3(\F_q)$ in arbitrary characteristic]
+\label{prop:unitary_descent}
+Assume $\bar\rho_0$ is absolutely irreducible over $\overline{\F}_\ell$ and satisfies
+$t_2(p) = \chi(p)^{-1} t_1(p)^q$ for all $p \nmid \ell N$. Then:
+\begin{enumerate}
+  \item $\bar\rho_0$ is conjugate in $\GL_3(\overline{\F}_\ell)$ to a representation valued in
+        $\GU_3(\F_q) \subset \GL_3(\F_{q^2})$.
+  \item If either $\gcd(3, q + 1) = 1$ (as for $q = 9$) or
+        $\chi(u)^{-1} \in (\mu_{q+1})^3$ for all $u \in (\Z/N\Z)^\times$ (as for $q = 8$,
+        $\ord(\chi) = 3$), then the projective image satisfies
+        $\mathbb{P}\bar\rho_0(G_{\Q, \{\ell, N\}}) \subseteq \PSU_3(\F_q) = U_3(q)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) \emph{Descent to $\GL_3(\F_{q^2})$.} Because all coefficients of $P_p(X)$ lie in
+$\F_{q^2}$ for all $p \nmid \ell N$, Chebotarev density yields
+$\det(X I_3 - \bar\rho_0^{(q^2)}(g)) = \det(X I_3 - \bar\rho_0(g))$ for all
+$g \in G_{\Q, \{\ell, N\}}$. By the characteristic-polynomial Brauer--Nesbitt theorem
+\cite[Theorem~30.16]{CurtisReiner1962} (which requires no assumption on $\ell$),
+$\bar\rho_0^{(q^2)} \cong \bar\rho_0$. Since $\bar\rho_0$ is continuous, its image is
+finite and lies in $\GL_3(\F_{q^{2m}})$ for some $m \ge 1$. Pick $P \in \GL_3(\F_{q^{2m}})$
+with $\bar\rho_0(g)^{\sigma} = P \bar\rho_0(g) P^{-1}$ ($\sigma = \Frob_{q^2}$). Iterating
+$\sigma$ $m$ times and applying Schur's lemma gives
+$P^{\sigma^{m-1}}\cdots P^\sigma P = c I_3$ for some $c \in \F_{q^{2m}}^\times$; applying
+$\sigma$ shows $c \in \F_{q^2}^\times$. By surjectivity of the norm
+$\Norm_{\F_{q^{2m}}/\F_{q^2}}$, pick $a \in \F_{q^{2m}}^\times$ with $\Norm(a) = c$ and set
+$P' = a^{-1} P$. Then $P'$ is a $1$-cocycle in
+$Z^1(\Gal(\F_{q^{2m}}/\F_{q^2}), \GL_3(\F_{q^{2m}}))$. By non-abelian Hilbert's Theorem~90,
+$P' = Q^{-\sigma} Q$ for some $Q \in \GL_3(\F_{q^{2m}})$, and $Q \bar\rho_0 Q^{-1}$ takes
+values in $\GL_3(\F_{q^2})$.
+
+\emph{Construction of an invariant Hermitian form.} For any $p \nmid \ell N$, the
+characteristic polynomial of $\bar\rho_0^\vee(\Frob_p)$ is
+\[
+  X^3 - \bigl(t_2(p)\chi(p)\bigr) X^2 + \bigl(t_1(p)\chi(p)\bigr) X - \chi(p).
+\]
+Using $t_2(p) = \chi(p)^{-1} t_1(p)^q$ and $\chi(p)^{q+1} = 1$, we obtain
+$t_2(p)\chi(p) = t_1(p)^q$, $t_1(p)\chi(p) = t_2(p)^q$, and $\chi(p) = (\chi(p)^{-1})^q$,
+which equals $\det(X I_3 - \bar\rho_0^{(q)}(\Frob_p))$. Again by Chebotarev and
+Brauer--Nesbitt \cite[Theorem~30.16]{CurtisReiner1962}, $\bar\rho_0^\vee \cong \bar\rho_0^{(q)}$.
+Since both are defined over $\F_{q^2}$, there exists $H \in \GL_3(\F_{q^2})$ such that
+\[
+  \bar\rho_0(g)^T H \bar\rho_0(g)^{(q)} = H \qquad \forall g \in G_{\Q, \{\ell, N\}}.
+\]
+Taking transposes and applying $\sigma_q$ shows that $(H^T)^{(q)}$ also intertwines
+$\bar\rho_0^\vee$ and $\bar\rho_0^{(q)}$. By Schur's lemma, $(H^T)^{(q)} = \lambda H$ for
+some $\lambda \in \F_{q^2}^\times$; applying transpose and $\sigma_q$ again yields
+$\lambda^{q+1} = 1$. By Hilbert's Theorem~90 for $\F_{q^2}/\F_q$, there exists
+$\mu \in \F_{q^2}^\times$ with $\mu^q \lambda = \mu$, and $H' := \mu H \in \GL_3(\F_{q^2})$
+satisfies $(H'^T)^{(q)} = H'$ and $\bar\rho_0(g)^T H' \bar\rho_0(g)^{(q)} = H'$.
+
+Finally, $H'$ cannot be alternating (even when $\ell = 2$): if $v^T H' v^{(q)} = 0$ for all
+$v \in \F_{q^2}^3$, then $H'_{ii} = 0$ and
+$\Tr_{\F_{q^2}/\F_q}(H'_{ij}\alpha^q) = H'_{ij}\alpha^q + (H'_{ij})^q \alpha = 0$ for all
+$\alpha \in \F_{q^2}$, contradicting $\det(H') \ne 0$ since $\F_{q^2}/\F_q$ is separable and
+hence has nonzero trace. Gram--Schmidt orthogonalization and surjectivity of
+$\Norm : \F_{q^2}^\times \to \F_q^\times$ therefore conjugate $H'$ to $I_3$, placing
+$\bar\rho_0(G_{\Q, \{\ell, N\}})$ inside $\GU_3(\F_q)$.
+
+(2) Every $A \in \GU_3(\F_q)$ has $\det(A) \in \mu_{q+1}$. Under either hypothesis,
+$\det(\bar\rho_0(g)) = \chi(g)^{-1} \in (\mu_{q+1})^3 = \det(Z(\GU_3(\F_q)))$ for every
+$g \in G_{\Q, \{\ell, N\}}$. Choosing $\zeta \in \mu_{q+1}$ with $\zeta^3 = \det(\bar\rho_0(g))$,
+we have $\zeta^{-1}\bar\rho_0(g) \in \SU_3(\F_q)$, so $\mathbb{P}\bar\rho_0(g) \in \PSU_3(\F_q) = U_3(q)$.
+\end{proof}
+
+\begin{proposition}[Surjectivity and linear disjointness]
+\label{prop:surj}
+Let $G \le U_3(q)$ be a subgroup.
+\begin{enumerate}
+  \item If $q = 9$ and $G$ contains an element of order $73$ and an element whose order does
+        not divide $219$ (e.g.\ order $80$), then $G = U_3(9)$.
+  \item If $q = 8$ and $G$ contains an element of order $19$ and an element whose order does
+        not divide $57$ (e.g.\ order $21$ or $9$), then $G = U_3(8)$.
+  \item If $K_1, K_2, K_3 / \Q$ are Galois extensions with $\Gal(K_i/\Q) \cong U_3(9)$ whose
+        Frobenius order pairs $(\ord(\Frob_2), \ord(\Frob_{13}))$ are
+        pairwise distinct, then $\Gal(K_1 K_2 K_3/\Q) \cong U_3(9)^3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) By Mitchell's classification of subgroups of $\PSU_3(\F_q)$ for odd $q$
+\cite{Mitchell1911} (see also \cite[Tables~8.5--8.6]{BHRD2013}), the maximal subgroups of
+$U_3(9)$ (of order $9^3(9^2-1)(9^3+1) = 42{,}573{,}600 = 2^5 \cdot 3^6 \cdot 5^2 \cdot 73$)
+belong to the Aschbacher classes:
+$\mathcal{C}_1$ parabolic ($3^{2+4}:80$, order $58{,}320$),
+$\mathcal{C}_1$ non-isotropic line stabilizer ($\GU_2(9)$, order $7{,}200$),
+$\mathcal{C}_2$ imprimitive ($10^2:S_3$, order $600$),
+$\mathcal{C}_3$ extension-field Singer normalizer ($73:3$, order $219$), and
+$\mathcal{C}_8$ orthogonal subfield ($\SO_3(9) \cong \PGL_2(9)$, order $720$).
+(There are no $\mathcal{C}_5$ unitary subfield subgroups since $9 = 3^2$ has even exponent $2$,
+no $\mathcal{C}_6$ extraspecial subgroups since $3 \nmid 10$, and no $\mathcal{S}$-class
+maximal subgroups: $7 \nmid |U_3(9)|$ excludes $\PSL_2(7)$ and $A_7$, while
+$A_6 \cong \PSL_2(9) < \SO_3(9)$.)
+In particular, the unique maximal subgroup order divisible by $73$ is $219 = 3 \cdot 73$.
+
+(2) By Hartley's classification for even $q$ \cite{Hartley1925} (see also
+\cite[Tables~8.5--8.6]{BHRD2013}), the maximal subgroups of $U_3(8)$ (of order
+$8^3(8^2-1)(8^3+1)/3 = 5{,}515{,}776 = 2^9 \cdot 3^4 \cdot 7 \cdot 19$) are:
+$\mathcal{C}_1$ parabolic ($2^{3+6}:21$, order $10{,}752$),
+$\mathcal{C}_1$ non-isotropic line stabilizer ($3 \times \SL_2(8)$, order $1{,}512$),
+$\mathcal{C}_2$ imprimitive ($(9 \times 3):S_3$, order $162$),
+$\mathcal{C}_3$ Singer normalizer ($19:3$, order $57$), and
+$\mathcal{C}_5$ unitary subfield ($\PGU_3(2) \cong 3^2:Q_8.3$, order $216$; any
+$\mathcal{C}_6$ candidate $3^2:Q_8$ of order $72$ has order dividing $216$, and there are no
+$\mathcal{C}_8$ or $\mathcal{S}$ maximal subgroups for $q = 8$).
+The unique maximal subgroup order divisible by $19$ is $57 = 3 \cdot 19$.
+
+(3) Every automorphism of $U_3(9)$ preserves element orders. Since the three Frobenius order
+pairs on the unramified primes $\{2, 13\}$ are pairwise distinct, no two $K_i$ can
+coincide. Because $U_3(9)$ is non-abelian simple, Goursat's lemma implies
+$\Gal(K_1 K_2 K_3/\Q) \cong U_3(9)^3$.
+\end{proof}
+
+%% =============================================================================
+\section{Computations and Machine-Verified Certificates}
+\label{sec:computations}
+%% =============================================================================
+
+\subsection{Presentation and computational methodology}
+By Bykovskii \cite{Bykovskii2003} and Church--Putman \cite[Theorem~B]{ChurchPutman2017},
+$\St_3$ is generated as a $\Z[\SL_3(\Z)]$-module by unimodular frames $[M]$
+($M \in \SL_3(\Z)$) subject only to the signed permutation relations
+$[Mw] = \varepsilon(w)[M]$ ($w \in W_3^+ = W_3 \cap \SL_3(\Z)$, $|W_3^+| = 24$) and the
+$3$-term additive relation $[M] + [MU] + [MU^2] = 0$, where
+$U = \left(\begin{smallmatrix} 0 & -1 & 0 \\ 1 & -1 & 0 \\ 0 & 0 & 1 \end{smallmatrix}\right)$.
+Right cosets $\Gamma_0(N)\backslash\SL_3(\Z)$ are parametrized by $\mathbb{P}^2(\F_N)$
+($N^2 + N + 1$ points) via the bottom row of $M \bmod N$. Hecke operators \eqref{eq:hecke}
+and $\tilde\tau_N([M]) = [D_N(M^T)^{-1}]$ are evaluated using the exact Ash--Rudolph
+unimodular continued-fraction reduction \cite{AshRudolph1979}.
+
+We fix two canonical finite fields:
+\begin{itemize}
+  \item $\F_{81} = \F_3[t]/(t^4 - t^3 - 1)$, where $t$ is a primitive root of order $80$
+        ($-1 = t^{40}$), and $\sigma_9(t^k) = t^{9k \bmod 80}$.
+  \item $\F_{64} = \F_2[t]/(t^6 + t + 1)$, where $t$ is a primitive root of order $63$,
+        $\omega = t^{42} \in \mu_3$, and $\sigma_8(t^k) = t^{8k \bmod 63}$.
+\end{itemize}
+For prime $N$, we choose the smallest primitive root $g_N \bmod N$ and define $\chi_{10}$
+on $(\Z/N\Z)^\times$ ($N \in \{181, 281\}$) by $\chi_{10}(g_N) = t^8 \in \F_{81}^\times$,
+and $\chi_3$ on $(\Z/223\Z)^\times$ by $\chi_3(g_{223}) = t^{42} \in \F_{64}^\times$.
+
+\subsection{Dimensions, Eisenstein decomposition, and torsion structure}
+Table~\ref{tab:dims} summarizes the computed dimensions of
+$H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$ alongside upper bounds on the
+characteristic-zero dimension obtained over large primes $r \equiv 1 \pmod{\ord(\chi)}$
+(by upper semicontinuity of cokernel rank modulo $r$,
+$\dim_{\C} H_0(\Gamma_0(N), \St_3 \otimes \C(\chi)) \le \dim_{\F_r}$).
+In particular, at $N = 181$ our bound $\dim_{\C} \le 29$ equals the characteristic-zero
+Eisenstein dimension $2\dim_{\C} S_2(\Gamma_0(181), \chi_{10}) + 1 = 2 \cdot 14 + 1 = 29$,
+confirming that the two cuspidal classes $K_1, K_2$ are genuinely pure $3$-torsion
+(unliftable to characteristic zero); similarly, our independent audit matched all $30 + 1$
+mod-$3$ Eisenstein eigenvalues at $N = 181$ (including $1$ elliptic $3$-torsion class per
+branch from $181 \equiv 1 \pmod 3$) and all $37$ mod-$2$ Eisenstein eigenvalues at $N = 223$
+against $M_2(\Gamma_0(N), \chi)$. We note that Theorems~\ref{thm:U3_9} and \ref{thm:U3_8}
+themselves do not require proving non-liftability to characteristic zero: Proposition~\ref{prop:bridge}
+applies uniformly to any eigenclass in $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$.
+
+\begin{table}[ht]
+\centering
+\caption{Cohomology dimensions and Eisenstein vs.\ torsion decomposition.}
+\label{tab:dims}
+\begin{tabular}{lcccccc}
+\toprule
+Space & $|\mathbb{P}^2(\F_N)|$ & $W_3^+$-gens & $\dim_{\F_{q^2}}$ & $\dim_{\text{char }0}$ & Eisenstein & Cuspidal $\ell$-torsion \\
+\midrule
+$\Gamma_0(181, \chi_{10})$ mod $3$ ($g_{181}=2$) & $32{,}943$ & $1{,}351$ & $33$ & $29$ ($\F_{101}, \F_{131}$) & $30 + 1$ & $2$ (Classes \#1, \#2) \\
+$\Gamma_0(281, \chi_{10})$ mod $3$ ($g_{281}=3$) & $79{,}243$ & $3{,}266$ & $46$ & $45$ ($\F_{101}, \F_{131}$) & $45$ & $1$ (Class \#3) \\
+$\Gamma_0(223, \chi_3)$ mod $2$ ($g_{223}=3$)    & $49{,}953$ & $2{,}166$ & $41$ & $37$ ($\F_{103}, \F_{109}$) & $37$ & $4$ (incl.\ $U_3(8)$ over $\F_{64}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof of Theorems~\ref{thm:U3_9} and \ref{thm:U3_8}}
+Tables~\ref{tab:u39} and \ref{tab:u38} record the exact Hecke eigenvalues $(a_p, b_p)$ on
+each $1$-dimensional joint eigenspace, the involution eigenvalue $\lambda$ with
+$\tilde\tau_N(v) = \lambda v$, the twisted polynomial roots in $\F_{q^2}$, and the exact
+projective order of the companion matrix of $P_p(X)$. Readers can immediately verify
+$b_p = \chi(p)^{-1} a_p^q$ directly from the exponents modulo $80$ (Table~\ref{tab:u39})
+and modulo $63$ (Table~\ref{tab:u38}).
+
+\begin{table}[ht]
+\centering
+\caption{Certified Hecke eigenvalues and projective Frobenius orders for the three $U_3(9)$ eigenclasses over $\F_{81} = \F_3[t]/(t^4 - t^3 - 1)$ ($-1 = t^{40}$).}
+\label{tab:u39}
+\begin{tabular}{lccccccc}
+\toprule
+Class & $p$ & $\chi_{10}(p)^{-1}$ & $a_p$ & $b_p = \chi_{10}(p)^{-1} a_p^9$ & Roots in $\F_{81}$ & Proj.\ order & $\tilde\tau_N(v)=\lambda v$ \\
+\midrule
+$K_1$: $N=181$, \#1 & $2$  & $t^{72}$ & $t^{6}$  & $t^{46}$ & $0$ (irred.)   & $73$ & $\lambda = t^{16}$ \\
+                    & $11$ & $t^{64}$ & $t^{12}$ & $t^{12}$ & $3$ distinct   & $80$ & \\
+                    & $13$ & $t^{48}$ & $t^{27}$ & $t^{51}$ & $0$ (irred.)   & $73$ & \\
+                    & $23$ & $t^{56}$ & $t^{52}$ & $t^{44}$ & $3$ distinct   & $10$ & \\
+\midrule
+$K_2$: $N=181$, \#2 & $2$  & $t^{72}$ & $t^{58}$ & $t^{34}$ & $0$ (irred.)   & $73$ & $\lambda = t^{40}$ \\
+                    & $11$ & $t^{64}$ & $t^{51}$ & $t^{43}$ & $0$ (irred.)   & $73$ & \\
+                    & $13$ & $t^{48}$ & $t^{64}$ & $t^{64}$ & $3$ distinct   & $20$ & \\
+                    & $23$ & $t^{56}$ & $t^{36}$ & $t^{60}$ & $3$ distinct   & $80$ & \\
+\midrule
+$K_3$: $N=281$, \#1 & $2$  & $t^{48}$ & $t^{18}$ & $t^{50}$ & $3$ distinct   & $16$ & $\lambda = t^{48}$ \\
+                    & $7$  & $t^{64}$ & $t^{44}$ & $t^{60}$ & $0$ (irred.)   & $73$ & \\
+                    & $11$ & $t^{56}$ & $t^{72}$ & $t^{64}$ & $2$ (double)   & $6^\ast$ & \\
+                    & $13$ & $t^{8}$  & $t^{33}$ & $t^{65}$ & $0$ (irred.)   & $73$ & \\
+                    & $37$ & $t^{40}$ & $t^{47}$ & $t^{63}$ & $3$ distinct   & $80$ & \\
+\bottomrule
+\end{tabular}
+\par\medskip
+{\footnotesize $^\ast$For $K_3$ at $p=11$, $P_{11}(X)$ has a double root ($t^{32}$) and a simple root ($t^{72}$), so the companion matrix has projective order $6$ while $\mathbb{P}\bar\rho_0(\Frob_{11})$ has order $2$ or $6$; this prime is not used in the surjectivity or linear-disjointness proofs.}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Certified Hecke eigenvalues and projective Frobenius orders for the $U_3(8)$ eigenclass at $\Gamma_0(223, \chi_3)$ over $\F_{64} = \F_2[t]/(t^6 + t + 1)$ ($\omega = t^{42}$).}
+\label{tab:u38}
+\begin{tabular}{ccccccc}
+\toprule
+$p$ & $\chi_3(p)^{-1}$ & $a_p$ & $b_p = \chi_3(p)^{-1} a_p^8$ & Roots in $\F_{64}$ & Proj.\ order & $\tilde\tau_{223}(v)=\lambda v$ \\
+\midrule
+$3$  & $t^{21}$ & $t^{62}$ & $t^{13}$ & $0$ (irred.) & $19$ & $\lambda = t^{7}$ \\
+$5$  & $t^{42}$ & $t^{30}$ & $t^{30}$ & $3$ distinct & $21$ & \\
+$13$ & $1$      & $t^{15}$ & $t^{57}$ & $3$ distinct & $9$  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:U3_9}]
+For each of $K_1, K_2$ ($N = 181$, $d = 33$, $p_0 = 2$) and $K_3$ ($N = 281$, $d = 46$,
+$p_0 = 7$), the joint eigenspace of $(T(p_0,1), T(p_0,p_0))$ has exact dimension $1$
+(certified by an explicit nonzero dual covector $\varphi$ and an explicit $(d-1)\times(d-1)$
+invertible submatrix $R$ with $R R^{-1} = I_{d-1}$). By Corollary~\ref{cor:unitary},
+$b_p = \chi_{10}(p)^{-1} a_p^9$ for all $p \nmid 3N$. Proposition~\ref{prop:bridge} yields
+$\bar\rho_0 : G_{\Q, \{3, N\}} \to \GL_3(\overline{\F}_3)$ with Frobenius characteristic
+polynomials \eqref{eq:Pp}. Since $73 \nmid 2\cdot 181\cdot 180$ and
+$73 \nmid 2\cdot 281\cdot 280$, Proposition~\ref{prop:irred} proves absolute irreducibility.
+Proposition~\ref{prop:unitary_descent} (with $\gcd(3, 10) = 1$) places
+$\mathbb{P}\bar\rho_0(G_{\Q, \{3, N\}}) \subseteq U_3(9)$. Each class exhibits an element
+of projective order $73$ and a diagonalizable element (three distinct roots in $\F_{81}$,
+hence zero Jordan-block ambiguity) of projective order $80 \nmid 219$ (at $p = 11$ for $K_1$,
+$p = 23$ for $K_2$, and $p = 37$ for $K_3$). By Proposition~\ref{prop:surj}(1), each image
+equals $U_3(9)$. Finally, at the unramified primes $(p=2, 13)$, all six Frobenius
+polynomials $P_p(X)$ are separable (either irreducible or having three distinct roots in
+$\F_{81}$, hence zero Jordan-block ambiguity), giving pairwise distinct projective order
+pairs $(73, 73)$, $(73, 20)$, and $(16, 73)$; Proposition~\ref{prop:surj}(3) yields
+$\Gal(K_1 K_2 K_3/\Q) \cong U_3(9)^3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:U3_8}]
+At $N = 223$ ($d = 41$, $p_0 = 3$), the joint eigenspace of $(T(3,1), T(3,3))$ over $\F_{64}$
+has exact dimension $1$ (certified by $\varphi \ne 0$ and $R R^{-1} = I_{40}$), so
+Corollary~\ref{cor:unitary} gives $b_p = \chi_3(p)^{-1} a_p^8$ for all $p \nmid 2\cdot 223$.
+Proposition~\ref{prop:bridge} attaches $\bar\rho : G_{\Q, \{2, 223\}} \to \GL_3(\overline{\F}_2)$.
+Since $19 \nmid 223 \cdot 222$, Proposition~\ref{prop:irred} gives absolute irreducibility.
+Because $\chi_3(u)^{-1} \in \mu_3 = (\mu_9)^3$ for all $u \in (\Z/223\Z)^\times$,
+Proposition~\ref{prop:unitary_descent}(2) places
+$\mathbb{P}\bar\rho(G_{\Q, \{2, 223\}}) \subseteq \PSU_3(\F_8) = U_3(8)$. The eigenclass
+exhibits order $19$ at $p = 3$ and three-distinct-root elements of orders $21$ ($p = 5$) and
+$9$ ($p = 13$), neither dividing $57$; Proposition~\ref{prop:surj}(2) yields
+$\mathbb{P}\bar\rho(G_{\Q, \{2, 223\}}) = U_3(8)$.
+\end{proof}
+
+\subsection{Zero-solver dual certificates and independent verification}
+To eliminate any possibility of linear-solver or presentation bugs, every eigenclass is
+packaged as a self-contained JSON certificate containing: (a) the explicit dual covector
+$\varphi$ on all $W_3^+$-orbit generators, directly verified to be nonzero and to annihilate
+all $N^2 + N + 1$ $3$-term relations and all $48$ $W_3$-symmetries; (b) explicit $d \times d$
+matrices $A_{\tilde\tau_N}, T(p,1), T(p,p)$ satisfying $A A^{(q)} = I_d$,
+$A T(p,1)^{(q)} = \chi(p) T(p,p) A$, and an explicit $(d-1)\times(d-1)$ witness inverse
+$R R^{-1} = I_{d-1}$; and (c) explicit $3 \times 3$ companion matrices and Hermitian forms
+$H_p$ satisfying $C_p^T H_p C_p^{(q)} = H_p$. A standalone Python~3 standard-library verifier
+checks all four certificates with zero linear solving in $2.0$ seconds. Furthermore,
+independent re-implementations using different primitive polynomials, randomized $\SL_3(\Z)$
+coset lifts, and explicit $4$-term sharbly relations confirmed all results identically.
+A zero-dependency Lean~4 verification package (\texttt{lean4/}, Lean~4 \texttt{v4.37.0-rc1})
+compiles cleanly (\texttt{lake build}, $19/19$ jobs, $0$ errors, $0$ warnings, $0$ custom axioms,
+$0$ \texttt{opaque}, $0$ \texttt{sorry}) and machine-checks: (i)~pure-kernel proofs of the
+$\tau_N$-involution on $\Gamma_0(N)$, its Hecke coset bijection, and Corollary~\ref{cor:unitary}
+(zero axioms beyond Lean core); (ii)~all finite-field lemmas on $\F_{81}$ and $\F_{64}$;
+(iii)~direct Bykovskii verification of all four dual covectors $\varphi$ on all $195{,}082$
+$3$-term relations, all $48$ $W_3$-symmetries, basis agreement, and total Ash--Rudolph
+evaluation of $\tilde\tau_N^*, T(p_0,1)^*, T(p_0,p_0)^*$; (iv)~all four $d \times d$ matrix/rank-$(d-1)$ certificates, all six signature-prime
+Hecke matrix certificates at $(p = 2, 13)$ linking $T(p,1), T(p,p)$ directly to the
+companion matrices $C_p$, and all $16$ companion-matrix and Hermitian-form certificates
+(including live \texttt{mat3ProjOrder} linear disjointness and separability for $U_3(9)^3$); and
+(v)~Kronecker--Weber exclusions and BHRD maximal-subgroup arithmetic, with full
+\texttt{\#print axioms} auditing (the external number-theoretic bridge in
+Sections~\ref{sec:bridge}--\ref{sec:galois} is proved classically in the text rather than
+approximated by \texttt{opaque} axioms). Companion scripts for SageMath and Magma are also
+included in the repository.
+
+As an additional empirical sanity check, we computed Hecke eigenvalues up to $p \le 43$
+($U_3(9)$) and $p \le 47$ ($U_3(8)$): all observed primes satisfied $b_p = \chi(p)^{-1} a_p^q$,
+and the observed frequencies of Singer elements ($6/13$, $6/13$, $5/13$ vs.\ exact Chebotarev
+density $24/73 \approx 32.9\%$ in $U_3(9)$; and $4/14$ vs.\ $6/19 \approx 31.6\%$ in $U_3(8)$)
+match all maximal tori of $U_3(9)$ and $U_3(8)$.
+
+%% =============================================================================
+\section{Dependency Ledger, Characteristic-Zero Lifts, and $\mathrm{Sz}(32)$}
+\label{sec:dependencies}
+%% =============================================================================
+
+\begin{enumerate}
+  \item \emph{Unconditional published components:} Borel--Serre \cite{BorelSerre1973},
+        Ash--Rudolph \cite{AshRudolph1979}, Bykovskii \cite{Bykovskii2003},
+        Church--Putman \cite{ChurchPutman2017}, Chenevier \cite{Chenevier2014},
+        Curtis--Reiner \cite{CurtisReiner1962}, Mitchell \cite{Mitchell1911},
+        Hartley \cite{Hartley1925}, and Bray--Holt--Roney-Dougal \cite{BHRD2013}.
+  \item \emph{Scholze's theorem over $\Q$:} \cite[Theorem~1.0.3, Theorem~5.4.1, Corollary~5.4.3]{Scholze2015}
+        for torsion classes on $\GL_3/\Q$ relies on Arthur's endoscopic classification
+        \cite{Arthur2013} for $\Sp_6$, which after \cite{MoeglinWaldspurger2016} and
+        \cite{AGIKMS2024} remained conditional only on the twisted weighted fundamental
+        lemma. The recent preprint of Halleck-Dub\'e \cite{HalleckDube2026} (November 2026)
+        proves the weighted fundamental lemma for quasi-split reductive groups and deduces
+        this twisted weighted fundamental lemma; pending peer review of \cite{HalleckDube2026},
+        this would remove the sole remaining unproved input in \cite{Arthur2013}.
+  \item \emph{Removing Arthur's book via characteristic-zero lifts:} For a \emph{characteristic-zero}
+        regular algebraic cuspidal automorphic representation $\pi$ of $\GL_3/\Q$,
+        Harris--Lan--Taylor--Thorne \cite{HLTT2016} combined with Arthur--Clozel cyclic
+        base change to two imaginary quadratic fields yields $\rho_\pi : G_\Q \to \GL_3(\overline{\Q}_\ell)$
+        completely unconditionally (using only unitary Shimura varieties $U(3,3)$). A
+        preliminary search for characteristic-zero lifts in trivial weight at prime levels
+        $N \le 331$ and small composite levels, as well as in adjoint weight $\mathfrak{sl}_3$
+        at levels $N \le 53$, yielded only Eisenstein cohomology; finding a higher-level or
+        higher-weight characteristic-zero unitary eigenform remains an attractive path to
+        eliminating Arthur's book altogether.
+  \item \emph{The sole remaining group $\Sz(32)$:} Among all finite simple groups of order
+        $\le 10^8$, only $\Sz(32) = {}^2 B_2(32)$ remains untouched by $\SL_3(\Z)$ methods.
+        Since its minimal faithful representation in characteristic $2$ is $4$-dimensional
+        inside $\Sp_4(\F_{32})$, realizing $\Sz(32)$ automorphically requires mod-$2$
+        cohomology of Siegel/paramodular congruence subgroups of $\GSp_4$ equipped with an
+        involution inducing the exceptional graph automorphism of $B_2$.
+\end{enumerate}
+
+%% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Arthur2013}
+J.~Arthur, \emph{The Endoscopic Classification of Representations: Orthogonal and Symplectic Groups},
+AMS Colloq.\ Publ., vol.~61, Amer.\ Math.\ Soc., Providence, RI, 2013.
+
+\bibitem{AshRudolph1979}
+A.~Ash and L.~Rudolph, \emph{The modular symbol and continued fractions in higher dimensions},
+Invent.\ Math.\ \textbf{55} (1979), 241--250.
+
+\bibitem{AGIKMS2024}
+H.~Atobe, W.~T.~Gan, A.~Ichino, T.~Kaletha, A.~M\'inguez, and S.~W.~Shin,
+\emph{Local intertwining relations and co-tempered $A$-packets of classical groups},
+arXiv:2410.13504, 2024.
+
+\bibitem{BorelSerre1973}
+A.~Borel and J.-P.~Serre, \emph{Corners and arithmetic groups},
+Comment.\ Math.\ Helv.\ \textbf{48} (1973), 436--491.
+
+\bibitem{BHRD2013}
+J.~N.~Bray, D.~F.~Holt, and C.~M.~Roney-Dougal,
+\emph{The Maximal Subgroups of the Low-Dimensional Finite Classical Groups},
+LMS Lecture Note Series, vol.~407, Cambridge Univ.\ Press, 2013.
+
+\bibitem{Bykovskii2003}
+V.~A.~Bykovskii, \emph{Generating elements of the annihilating ideal for modular symbols},
+Funct.\ Anal.\ Appl.\ \textbf{37} (2003), no.~4, 263--272.
+
+\bibitem{Chenevier2014}
+G.~Chenevier, \emph{The $p$-adic analytic space of pseudocharacters of a profinite group and
+pseudorepresentations over arbitrary rings}, in \emph{Automorphic Forms and Galois Representations},
+Vol.~1, LMS Lecture Note Series, vol.~414, Cambridge Univ.\ Press, 2014, pp.~221--285.
+
+\bibitem{ChurchPutman2017}
+T.~Church and A.~Putman, \emph{The codimension-one cohomology of $\mathrm{SL}_n\mathbb{Z}$},
+Geom.\ Topol.\ \textbf{21} (2017), 999--1032.
+
+\bibitem{CurtisReiner1962}
+C.~W.~Curtis and I.~Reiner, \emph{Representation Theory of Finite Groups and Associative Algebras},
+Pure and Applied Mathematics, Vol.~XI, Interscience Publishers, New York, 1962.
+
+\bibitem{HalleckDube2026}
+C.~Halleck-Dub\'e, \emph{The weighted fundamental lemma for non-split groups},
+arXiv:2611.26750, November 2026.
+
+\bibitem{HLTT2016}
+M.~Harris, K.-W.~Lan, R.~Taylor, and J.~Thorne,
+\emph{On the rigid cohomology of certain Shimura varieties},
+Res.\ Math.\ Sci.\ \textbf{3} (2016), Paper No.~37.
+
+\bibitem{Hartley1925}
+R.~W.~Hartley, \emph{Determination of the ternary collineation groups whose coefficients lie in the $GF(2^n)$},
+Ann.\ of Math.\ (2) \textbf{27} (1925), 140--158.
+
+\bibitem{Mitchell1911}
+H.~H.~Mitchell, \emph{Determination of the ordinary and modular ternary linear groups},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{12} (1911), 207--242.
+
+\bibitem{MoeglinWaldspurger2016}
+C.~M\oe glin and J.-L.~Waldspurger,
+\emph{Stabilisation de la formule des traces tordue}, Vols.~1--2,
+Progress in Mathematics, vols.~316--317, Birkh\"auser, 2016.
+
+\bibitem{Scholze2015}
+P.~Scholze, \emph{On torsion in the cohomology of locally symmetric varieties},
+Ann.\ of Math.\ (2) \textbf{182} (2015), 945--1066.
+
+\bibitem{Shaska2026}
+T.~Shaska, \emph{Realizing $L_3(8)$ as a Galois group over $\mathbb{Q}$},
+I-AIMS preprint \texttt{I-AIMS:2026.0046}, November 2026.
+
+\bibitem{Zywina2025}
+D.~Zywina, \emph{The Inverse Galois Problem for small finite simple groups},
+status table, August 2025.
+
+\end{thebibliography}
+
+\end{document}
