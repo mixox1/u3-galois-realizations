@@ -289,9 +289,12 @@ $\diag(p^{\pm1}I_i,I_{3-i})$ at $p$. Put $h_0^+=1$. The identification above giv
 $(h_1^-,h_2^-,h_3^-)=(a_p,b_p,\chi(p)^{-1})$. Multiplication by the central double
 coset of $p^{-1}I_3$ gives $h_i^-=h_{3-i}^+/h_3^+$. In the normalized Satake
 transform, the positive double coset is $p^{i(3-i)/2}$ times the $i$th elementary
-symmetric polynomial. Thus if $g$ denotes $\bar\sigma_r$ of geometric Frobenius,
-\cite[Corollary~5.4.3]{Scholze2015} gives $e_i(g)=p^{i(i+1)/2}h_i^+$, where
-$e_i$ denotes the $i$th elementary symmetric function of the eigenvalues.
+symmetric polynomial. Scholze's Frobenius polynomial multiplies that normalized
+symmetric polynomial by $p^{2i}$ in rank three \cite[Corollary~5.4.3]{Scholze2015}.
+Thus $e_i(g)=p^{i(i+1)/2}h_i^+$, where $g$ denotes $\bar\sigma_r$ of geometric
+Frobenius and $e_i$ is the $i$th elementary symmetric function of its eigenvalues.
+For the trivial spherical representation, $h_1^+=h_2^+=1+p+p^2$ and $h_3^+=1$,
+giving geometric Frobenius eigenvalues $p,p^2,p^3$ in this normalization.
 Passing to arithmetic Frobenius and twisting by $\chi_{\mathrm{cyc}}^3$, where
 $\chi_{\mathrm{cyc}}$ is the mod-$\ell$ cyclotomic character, gives
 \[
@@ -803,12 +806,17 @@ finite-field polynomials, different coset lifts, and four-term sharbly relations
 The Lean~4 package checks the modular-symbol relations, the dual evaluations at
 $p_0$ on the listed basis, the rank witnesses, and the companion matrix orders and
 forms at the $16$ pairs of primes and classes in Tables~\ref{tab:u39} and
-\ref{tab:u38}. It also proves the matrix identities underlying the involution and
+\ref{tab:u38}. Its rank tests and checks away from $p_0$ use matrices generated
+from the JSON certificates. The \texttt{--check} mode of
+\texttt{scripts/export\_certificates.py} reconstructs the quotient basis and the
+Hecke matrices at all recorded primes by modular-symbol reduction and compares
+them with the JSON files. It also reconstructs the involution matrix.
+Lean proves the matrix identities underlying the involution and
 the abstract semilinear argument of Corollary~\ref{cor:unitary}. The finite checks
 use \texttt{native\_decide}, whose dependence on native evaluation is recorded by
 \texttt{\#print axioms}. The attachment of Galois representations and the group
-classification are used in the written proof. The repository also includes
-companion scripts for SageMath and Magma.
+classification are used in the written proof. The SageMath and Magma scripts
+check supplied matrices and polynomials.
 
 Further computations for $p\le43$ in the $U_3(9)$ case and $p\le47$ in the $U_3(8)$ case gave
 $b_p=\chi(p)^{-1}a_p^q$ at every good prime in those ranges. The respective counts
