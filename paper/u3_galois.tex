@@ -849,8 +849,11 @@ The Lean~4 package checks the modular-symbol relations, the dual evaluations at
 $p_0$ on the listed basis, the rank witnesses, and the companion matrix orders and
 forms at the $16$ pairs of primes and classes in Tables~\ref{tab:u39} and
 \ref{tab:u38}. The rank tests use the supplied matrices on the listed basis.
-The identification with the full quotient and the provenance of the matrices
-are checked by the reconstructions above. Lean proves the matrix identities
+At level $223$, Lean verifies that any assignment to the $41$ basis symbols
+extends uniquely to the full dual of the finite Bykovskii presentation. It
+uses these coordinate covectors to recompute every entry of $T(3,1)$ and
+$T(3,3)$ by Ash--Rudolph reduction. The reconstructions above verify the other
+quotient dimensions and matrix data. Lean proves the matrix identities
 underlying the involution and the abstract semilinear argument of
 Corollary~\ref{cor:unitary}. The finite checks
 use \texttt{native\_decide}, whose dependence on native evaluation is recorded by

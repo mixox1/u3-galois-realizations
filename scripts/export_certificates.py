@@ -258,6 +258,7 @@ def cubic_info(t1, t2, d, F):
 class Reconstruction:
     num_cosets: int
     num_gens: int
+    pivot_sources: list
     basis_cosets: list
     gen_to_vec: list
     involution: list
@@ -313,8 +314,9 @@ def reconstruct_space(N, order, F, cert_primes, chi):
     num_gens = len(gen_reps)
 
     pivots = {}
+    pivot_sources = []
     # A three-term relation can still constrain other orbits when its first symbol vanishes.
-    for M0 in lifts:
+    for cid, M0 in enumerate(lifts):
         row = defaultdict(int)
         for Mt in (M0, mat_mul_Z(M0, U_MAT), mat_mul_Z(M0, U2_MAT)):
             cx, ch = coset_and_chi(Mt)
@@ -332,7 +334,9 @@ def reconstruct_space(N, order, F, cert_primes, chi):
             else:
                 iv = INV[row[col]]
                 if iv != 1: row = {k: MUL[v][iv] for k, v in row.items()}
-                pivots[col] = row; break
+                pivots[col] = row
+                pivot_sources.append(cid)
+                break
 
     free_cols = [j for j in range(num_gens) if j not in pivots]
     dim = len(free_cols)
@@ -401,7 +405,7 @@ def reconstruct_space(N, order, F, cert_primes, chi):
         Tp_q = [[CONJ[x] for x in row] for row in Tp]
         assert mat_mul_F(A_tau, Tp_q, F) == [[MUL[chi[p % N]][x] for x in row] for row in mat_mul_F(Bp, A_tau, F)]
     print(f"  Built & verified A_tau and Hecke matrices for primes {cert_primes}!", flush=True)
-    return Reconstruction(nc, num_gens, basis_cosets, gen_to_vec, A_tau, H_mats)
+    return Reconstruction(nc, num_gens, pivot_sources, basis_cosets, gen_to_vec, A_tau, H_mats)
 
 
 def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):

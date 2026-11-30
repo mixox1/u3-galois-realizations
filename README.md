@@ -99,6 +99,8 @@ lake build
 
 The Lean package checks finite certificates and proves abstract matrix and semilinear identities. The finite checks use `native_decide`, and the build prints the resulting dependencies via `#print axioms`. The global identity for the actual Hecke operators, the attachment of Galois representations and the use of subgroup classifications are part of the written proof.
 
+At level $223$, `U3Galois.Level223.full_dual_coordinates` proves that any assignment to the 41 listed basis symbols extends uniquely to a solution of the full finite Bykovskii presentation over $\mathbb{F}_{64}$. `U3Galois.Level223.hecke_at_three` evaluates the Ash–Rudolph reductions on the resulting coordinate covectors and recovers every entry of the two recorded matrices at $p=3$. The identification of the finite presentation with Steinberg coinvariants and the interpretation of the reductions as Hecke actions use the results cited in the manuscript.
+
 ### 5. LaTeX manuscript compilation
 
 ```bash

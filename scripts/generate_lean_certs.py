@@ -10,6 +10,7 @@ ZERO risk of manual transcription error.
 """
 import json
 import os
+from export_certificates import FieldF64, reconstruct_space
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CERT_DIR = os.path.join(ROOT, "certificates")
@@ -441,7 +442,7 @@ private def powModNat (base exp m : Nat) : Nat := Id.run do
     e := e / 2
   return res
 
-private def buildInvN (N : Nat) : Array Nat := Id.run do
+def buildInvN (N : Nat) : Array Nat := Id.run do
   let mut inv : Array Nat := Array.replicate N 0
   for u in [1:N] do
     inv := inv.set! u (powModNat u (N - 2) N)
@@ -451,7 +452,7 @@ private def modN (x : Int) (N : Nat) : Nat :=
   let nI : Int := Int.ofNat N
   (((x % nI) + nI) % nI).toNat
 
-private def liftCoset (a b c : Nat) : Mat3Z :=
+def liftCoset (a b c : Nat) : Mat3Z :=
   if a == 1 then
     { a00 := 0, a01 := 1, a02 := 0
       a10 := 0, a11 := 0, a12 := 1
@@ -463,7 +464,7 @@ private def liftCoset (a b c : Nat) : Mat3Z :=
   else
     Mat3Z.id
 
-private def cosetAndChi (N : Nat) (invN chi : Array Nat) (M : Mat3Z) : Nat × Nat :=
+def cosetAndChi (N : Nat) (invN chi : Array Nat) (M : Mat3Z) : Nat × Nat :=
   let r0 := modN M.a20 N
   let r1 := modN M.a21 N
   let r2 := modN M.a22 N
@@ -479,7 +480,7 @@ private def cosetAndChi (N : Nat) (invN chi : Array Nat) (M : Mat3Z) : Nat × Na
   else
     (0, chi[r2]!)
 
-private def buildW48 : Array (Mat3Z × Int) := Id.run do
+def buildW48 : Array (Mat3Z × Int) := Id.run do
   let perms : Array (Nat × Nat × Nat × Int) := #[
     (0, 1, 2,  1), (0, 2, 1, -1), (1, 0, 2, -1),
     (1, 2, 0,  1), (2, 0, 1,  1), (2, 1, 0, -1)
@@ -512,7 +513,7 @@ private def absInt (x : Int) : Int := if x < 0 then -x else x
 
 /-- Total bounded-fuel Ash–Rudolph unimodular evaluation of `φ` on any `M ∈ M_3(ℤ)`.
     Returns `none` if fuel is exhausted or any exact divisibility assertion fails. -/
-private def ashRudolphEval (F : FieldOps) (N : Nat) (invN chi phiCosets : Array Nat) (M0 : Mat3Z) : Option Nat := Id.run do
+def ashRudolphEval (F : FieldOps) (N : Nat) (invN chi phiCosets : Array Nat) (M0 : Mat3Z) : Option Nat := Id.run do
   let mut stack : Array (Mat3Z × Int) := #[(M0, 1)]
   let mut tot : Nat := 0
   for _ in [:25000] do
@@ -603,7 +604,7 @@ private def ashRudolphEval (F : FieldOps) (N : Nat) (invN chi phiCosets : Array 
                              a20 := cur.a20, a21 := cur.a21, a22 := w2 }, sgn)
   return none
 
-private def heckeRepsTp1 (p : Nat) : Array Mat3Z := Id.run do
+def heckeRepsTp1 (p : Nat) : Array Mat3Z := Id.run do
   let pI : Int := Int.ofNat p
   let mut reps : Array Mat3Z := Array.mkEmpty (p * p + p + 1)
   for a in [:p] do
@@ -620,7 +621,7 @@ private def heckeRepsTp1 (p : Nat) : Array Mat3Z := Id.run do
                       a20 := 0, a21 := 0, a22 := 1 }
   return reps
 
-private def heckeRepsTpp (p : Nat) : Array Mat3Z := Id.run do
+def heckeRepsTpp (p : Nat) : Array Mat3Z := Id.run do
   let pI : Int := Int.ofNat p
   let mut reps : Array Mat3Z := Array.mkEmpty (p * p + p + 1)
   for a in [:p] do
@@ -797,6 +798,13 @@ byk_lines.append(f"def chi_N281 : Array Nat := {arr1d(c281_1['chi_table'])}")
 byk_lines.append(f"def basis_N281 : Array (Nat × Nat × Nat) := {arr_triples(c281_1['space']['basis_cosets'])}")
 byk_lines.append(f"def chi_N223 : Array Nat := {arr1d(c223_1['chi_table'])}")
 byk_lines.append(f"def basis_N223 : Array (Nat × Nat × Nat) := {arr_triples(c223_1['space']['basis_cosets'])}")
+sources = reconstruct_space(223, 3, FieldF64(), [], c223_1["chi_table"]).pivot_sources
+source_text = ",".join(map(str, sources))
+byk_lines.append(
+    "/-- Three-term rows selected for sparse elimination. Lean checks the full presentation. -/\n"
+    "def pivotSources_N223 : Array Nat :=\n"
+    f'  (("{source_text}".splitOn ",").filterMap String.toNat?).toArray'
+)
 
 for name, cert, ops_ref, chi_ref, basis_ref in [
     ("u3_9_N181_c1", c181_1, "ops81", "chi_N181", "basis_N181"),
