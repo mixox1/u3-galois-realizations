@@ -297,6 +297,210 @@ theorem modularSymbol_signed_permutation (A : Mat3Z) (w : List AdjacentSwap)
     rw [swapProduct, ← Mat3Z.mul_assoc, ih, modularSymbol_swap, ← scale_mul, swapSign,
       CommSemiring.mul_comm (swapSign (K := K) w)]
 
+/-! A frame is the sum of the three frames obtained by replacing one
+column by a given nonzero vector. Cofactor normals identify the plane
+vertices in both the nonsingular and singular cases. -/
+
+def columnMatrix (a b c : Vec) : Mat3Z :=
+  ⟨a.x,b.x,c.x,a.y,b.y,c.y,a.z,b.z,c.z⟩
+
+def column0 (A : Mat3Z) : Vec := ⟨A.a00,A.a10,A.a20⟩
+def column1 (A : Mat3Z) : Vec := ⟨A.a01,A.a11,A.a21⟩
+def column2 (A : Mat3Z) : Vec := ⟨A.a02,A.a12,A.a22⟩
+
+theorem columnMatrix_eq (A : Mat3Z) :
+    columnMatrix (column0 A) (column1 A) (column2 A) = A := by cases A; rfl
+
+private def cross (a b : Vec) : Vec :=
+  ⟨a.y*b.z-a.z*b.y, a.z*b.x-a.x*b.z, a.x*b.y-a.y*b.x⟩
+
+private theorem cross_swap (a b : Vec) : cross b a = (cross a b).scale (-1) := by
+  simp only [cross, Vec.scale]
+  congr 1 <;> grind
+
+private theorem cross_normal (a b c : Vec) :
+    cross (cross a b) (cross b c) = b.scale (columnMatrix a b c).det := by
+  simp only [cross, Vec.scale, columnMatrix, Mat3Z.det]
+  congr 1 <;> grind
+
+private theorem det_rotate (a b c : Vec) : (columnMatrix b c a).det = (columnMatrix a b c).det := by
+  simp only [columnMatrix, Mat3Z.det]
+  grind
+
+private theorem vec_eq_zero (v : Vec) (hx : v.x = 0) (hy : v.y = 0) (hz : v.z = 0) :
+    v = Vec.zero := by cases v; simp_all [Vec.zero]
+
+private theorem proportional_of_cross (a b : RayRep) (h : cross a.val b.val = Vec.zero) :
+    Proportional a b := by
+  have hx := congrArg Vec.x h
+  have hy := congrArg Vec.y h
+  have hz := congrArg Vec.z h
+  change a.val.y*b.val.z-a.val.z*b.val.y = 0 at hx
+  change a.val.z*b.val.x-a.val.x*b.val.z = 0 at hy
+  change a.val.x*b.val.y-a.val.y*b.val.x = 0 at hz
+  by_cases hx' : a.val.x = 0
+  · by_cases hy' : a.val.y = 0
+    · have ha : a.val.z ≠ 0 := by
+        intro h
+        exact a.property (vec_eq_zero a.val hx' hy' h)
+      have hb : b.val.z ≠ 0 := by
+        intro h
+        have hbx := (Int.mul_eq_zero.mp (show a.val.z*b.val.x = 0 by simpa [hx'] using hy)).resolve_left ha
+        have hby := (Int.mul_eq_zero.mp (show a.val.z*b.val.y = 0 by simpa [hy'] using hx)).resolve_left ha
+        exact b.property (vec_eq_zero b.val hbx hby h)
+      refine ⟨b.val.z, a.val.z, hb, ha, ?_⟩
+      simp only [Vec.scale]
+      congr 1 <;> grind
+    · have hb : b.val.y ≠ 0 := by
+        intro h
+        have hbx := (Int.mul_eq_zero.mp (show a.val.y*b.val.x = 0 by simpa [hx'] using hz)).resolve_left hy'
+        have hbz := (Int.mul_eq_zero.mp (show a.val.y*b.val.z = 0 by simpa [h] using hx)).resolve_left hy'
+        exact b.property (vec_eq_zero b.val hbx h hbz)
+      refine ⟨b.val.y, a.val.y, hb, hy', ?_⟩
+      simp only [Vec.scale]
+      congr 1 <;> grind
+  · have hb : b.val.x ≠ 0 := by
+      intro h
+      have hby := (Int.mul_eq_zero.mp (show a.val.x*b.val.y = 0 by simpa [h] using hz)).resolve_left hx'
+      have hbz := (Int.mul_eq_zero.mp (show a.val.x*b.val.z = 0 by simpa [h] using hy)).resolve_left hx'
+      exact b.property (vec_eq_zero b.val h hby hbz)
+    refine ⟨b.val.x, a.val.x, hb, hx', ?_⟩
+    simp only [Vec.scale]
+    congr 1 <;> grind
+
+private theorem normal_ne_zero (a b c : Vec) (h : (columnMatrix a b c).det ≠ 0) :
+    cross a b ≠ Vec.zero := by
+  intro he
+  have hh : (cross a b).dot c = (columnMatrix a b c).det := by
+    simp only [cross, Vec.dot, columnMatrix, Mat3Z.det]
+    grind
+  rw [he] at hh
+  have h0 : Vec.zero.dot c = 0 := by simp [Vec.zero, Vec.dot]
+  exact h (hh.symm.trans h0)
+
+private def rayDifference (a b : RayRep) (n : Ray) (u v : Vertex) : K :=
+  oriented (line a) (.inr n) u v - oriented (line b) (.inr n) u v
+
+private def pathCoeff (a b : RayRep) (u v : Vertex) : K := by
+  classical
+  exact if hn : cross a.val b.val ≠ Vec.zero then
+    rayDifference a b (ray ⟨cross a.val b.val, hn⟩) u v
+  else 0
+
+private theorem path_normal (a b : RayRep) (n : Ray) (u v : Vertex)
+    (h : ∀ hn : cross a.val b.val ≠ Vec.zero, ray ⟨cross a.val b.val, hn⟩ = n) :
+    pathCoeff a b u v = (rayDifference a b n u v : K) := by
+  unfold pathCoeff
+  split
+  · next hn => rw [h hn]
+  · next hn =>
+    have he : line a = line b := congrArg Sum.inl
+      (ray_eq (proportional_of_cross a b (Classical.not_not.mp hn)))
+    rw [rayDifference, he]
+    grind
+
+private theorem path_reverse (a b : RayRep) (u v : Vertex) :
+    pathCoeff a b u v + pathCoeff b a u v = (0 : K) := by
+  by_cases hn : cross a.val b.val = Vec.zero
+  · have hk : cross b.val a.val = Vec.zero := by rw [cross_swap, hn]; rfl
+    simp [pathCoeff, hn, hk, Semiring.add_zero]
+  · have hk : cross b.val a.val ≠ Vec.zero := by
+      rw [cross_swap]
+      intro h
+      exact hn (Vec.scale_injective (a := -1) (by decide) (h.trans (show Vec.zero = Vec.zero.scale (-1) from rfl)))
+    have he : ray ⟨cross b.val a.val, hk⟩ = ray ⟨cross a.val b.val, hn⟩ := by
+      apply ray_eq
+      refine ⟨1, -1, by decide, by decide, ?_⟩
+      change (cross b.val a.val).scale 1 = (cross a.val b.val).scale (-1)
+      rw [Vec.scale_one, cross_swap]
+    rw [pathCoeff, dite_eq_left hn, pathCoeff, dite_eq_left hk, he]
+    unfold rayDifference
+    grind
+
+private theorem normals_eq (a b c : RayRep)
+    (hd : (columnMatrix a.val b.val c.val).det = 0)
+    (h₁ : cross a.val b.val ≠ Vec.zero) (h₂ : cross b.val c.val ≠ Vec.zero) :
+    ray ⟨cross a.val b.val, h₁⟩ = ray ⟨cross b.val c.val, h₂⟩ := by
+  apply ray_eq
+  apply proportional_of_cross
+  change cross (cross a.val b.val) (cross b.val c.val) = Vec.zero
+  rw [cross_normal, hd]
+  simp [Vec.scale, Vec.zero]
+
+private theorem triangle_of_normal (a b c : RayRep) (u v : Vertex) (n : Ray)
+    (ha : ∀ h, ray ⟨cross a.val b.val, h⟩ = n)
+    (hb : ∀ h, ray ⟨cross b.val c.val, h⟩ = n)
+    (hc : ∀ h, ray ⟨cross c.val a.val, h⟩ = n) :
+    pathCoeff a b u v + (pathCoeff b c u v + pathCoeff c a u v) = (0 : K) := by
+  rw [path_normal a b n u v ha, path_normal b c n u v hb, path_normal c a n u v hc]
+  unfold rayDifference
+  grind
+
+private theorem triangle_singular (a b c : RayRep) (u v : Vertex)
+    (hd : (columnMatrix a.val b.val c.val).det = 0) :
+    pathCoeff a b u v + (pathCoeff b c u v + pathCoeff c a u v) = (0 : K) := by
+  have hd₂ := (det_rotate a.val b.val c.val).trans hd
+  have hd₃ := (det_rotate b.val c.val a.val).trans hd₂
+  by_cases ha : cross a.val b.val ≠ Vec.zero
+  · refine triangle_of_normal a b c u v (ray ⟨_, ha⟩) (fun _ => rfl) ?_ ?_
+    · intro hb
+      exact (normals_eq a b c hd ha hb).symm
+    · intro hc
+      exact normals_eq c a b hd₃ hc ha
+  · by_cases hb : cross b.val c.val ≠ Vec.zero
+    · refine triangle_of_normal a b c u v (ray ⟨_, hb⟩) (fun h => False.elim (ha h)) (fun _ => rfl) ?_
+      intro hc
+      exact (normals_eq b c a hd₂ hb hc).symm
+    · by_cases hc : cross c.val a.val ≠ Vec.zero
+      · exact triangle_of_normal a b c u v (ray ⟨_, hc⟩) (fun h => False.elim (ha h))
+          (fun h => False.elim (hb h)) (fun _ => rfl)
+      · simp [pathCoeff, ha, hb, hc, Semiring.add_zero]
+
+private theorem symbol_triangle (a b c : RayRep) (u v : Vertex) :
+    (modularSymbol (K := K) (columnMatrix a.val b.val c.val)).val u v =
+      pathCoeff a b u v + (pathCoeff b c u v + pathCoeff c a u v) := by
+  let A := columnMatrix a.val b.val c.val
+  by_cases hd : A.det = 0
+  · have hz : modularSymbol (K := K) A = 0 := by simp [modularSymbol, matrixPush, hd]
+    change (modularSymbol (K := K) A).val u v = _
+    rw [hz]
+    exact (triangle_singular a b c u v hd).symm
+  · have h₁ := normal_ne_zero a.val b.val c.val hd
+    have h₂ := normal_ne_zero b.val c.val a.val (by rw [det_rotate]; exact hd)
+    have h₃ := normal_ne_zero c.val a.val b.val (by rw [det_rotate, det_rotate]; exact hd)
+    change (modularSymbol (K := K) A).val u v = _
+    rw [symbol_value A hd u v]
+    rw [line_image A hd e₀ a 1 (by decide) (by simp [A, apply, columnMatrix, e₀, Vec.scale]),
+      line_image A hd e₁ b 1 (by decide) (by simp [A, apply, columnMatrix, e₁, Vec.scale]),
+      line_image A hd e₂ c 1 (by decide) (by simp [A, apply, columnMatrix, e₂, Vec.scale])]
+    rw [plane_image A hd e₂ ⟨_,h₁⟩ 1 (by decide)
+          (by simp [A, apply, columnMatrix, Mat3Z.cof, cross, e₂, Vec.scale] <;> grind),
+      plane_image A hd e₀ ⟨_,h₂⟩ 1 (by decide)
+          (by simp [A, apply, columnMatrix, Mat3Z.cof, cross, e₀, Vec.scale] <;> grind),
+      plane_image A hd e₁ ⟨_,h₃⟩ 1 (by decide)
+          (by simp [A, apply, columnMatrix, Mat3Z.cof, cross, e₁, Vec.scale] <;> grind)]
+    simp only [pathCoeff, dite_eq_left h₁, dite_eq_left h₂, dite_eq_left h₃, rayDifference, hexCoeff, plane, oriented]
+    grind
+
+/-- The Ash–Rudolph subdivision identity, allowing singular replacement
+frames, which contribute zero. -/
+theorem modularSymbol_subdivide (a b c w : RayRep) :
+    modularSymbol (K := K) (columnMatrix a.val b.val c.val) =
+      modularSymbol (columnMatrix w.val b.val c.val) +
+        (modularSymbol (columnMatrix a.val w.val c.val) +
+          modularSymbol (columnMatrix a.val b.val w.val)) := by
+  apply ext
+  intro u v
+  change (modularSymbol (K := K) _).val u v = (modularSymbol (K := K) _).val u v +
+    ((modularSymbol (K := K) _).val u v + (modularSymbol (K := K) _).val u v)
+  simp only [symbol_triangle]
+  have h₁ := path_reverse (K := K) a w u v
+  have h₂ := path_reverse (K := K) b w u v
+  have h₃ := path_reverse (K := K) c w u v
+  grind
+
+#print axioms modularSymbol_subdivide
+
 #print axioms tau_modularSymbol
 #print axioms modularSymbol_three_term
 #print axioms modularSymbol_signed_permutation

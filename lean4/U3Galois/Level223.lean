@@ -1,5 +1,6 @@
 import U3Galois.BykovskiiCerts
 import U3Galois.SparseElimination
+import U3Galois.ProjectiveRows
 
 /-!
 The full finite Bykovskii presentation at level 223, in dual form.
@@ -18,22 +19,21 @@ abbrev Coordinates := Fin 41 → F64
 
 private def fromNat (a : Nat) : F64 := ⟨a % 64, Nat.mod_lt _ (by decide)⟩
 
-private def lifts : Array Mat3Z := Id.run do
-  let mut frames := #[liftCoset 0 0 1]
-  for c in [:223] do
-    frames := frames.push (liftCoset 0 1 c)
-  for b in [:223] do
-    for c in [:223] do
-      frames := frames.push (liftCoset 1 b c)
-  return frames
+private def liftAt (i : Nat) : Mat3Z :=
+  if h : i < cosetCount then (Bykovskii.Point.ofCode (n := 223) (by decide) ⟨i,h⟩).lift.val
+  else default
+
+theorem lift_code (i : Bykovskii.Point 223) : liftAt i.code = i.lift.val := by
+  unfold liftAt
+  rw [dite_eq_left (show i.code < cosetCount from i.code_bound), Bykovskii.Point.ofCode_code]
 
 private def inverses := buildInvN 223
 
-private def symbol (M : Mat3Z) : Nat × F64 :=
+def symbol (M : Mat3Z) : Nat × F64 :=
   let (i, ch) := cosetAndChi 223 inverses chi_N223 M
   (i, fromNat ch)
 
-private def signedPermutations : List Mat3Z :=
+def signedPermutations : List Mat3Z :=
   (buildW48.filter fun (M, _) => M.det == 1).toList.map Prod.fst
 
 -- Ordering the orbit representatives last keeps the elimination sparse.
@@ -45,7 +45,7 @@ private def orbitRepresentatives : Array Bool := Id.run do
     if visited[i]! then continue
     representatives := representatives.set! i true
     for w in signedPermutations do
-      let (j, _) := symbol (lifts[i]!.mul w)
+      let (j, _) := symbol ((liftAt i).mul w)
       visited := visited.set! j true
   return representatives
 
@@ -53,7 +53,7 @@ private def orbitRepresentatives : Array Bool := Id.run do
   if orbitRepresentatives[i]! then cosetCount + i else i
 
 def signedRelation (i : Nat) (w : Mat3Z) : Row :=
-  let (j, ch) := symbol (lifts[i]!.mul w)
+  let (j, ch) := symbol ((liftAt i).mul w)
   -- In characteristic two the permutation sign is 1.
   insert key i one (insert key j ch [])
 
@@ -62,7 +62,7 @@ private def rotation : Mat3Z :=
     a20 := 0, a21 := 0, a22 := 1 }
 
 def threeTerm (i : Nat) : Row :=
-  let M := lifts[i]!
+  let M := liftAt i
   let (j, chJ) := symbol (M.mul rotation)
   let (k, chK) := symbol (M.mul (rotation.mul rotation))
   insert key i one (insert key j chJ (insert key k chK []))
@@ -73,6 +73,22 @@ def IsDualSolution (v : Nat → F64) : Prop :=
   (∀ i : Fin cosetCount, eval v (threeTerm i.val) = zero)
 
 abbrev Dual := {v : Nat → F64 // IsDualSolution v}
+
+theorem signed_at_point (v : Dual) (i : Bykovskii.Point 223) (w : Mat3Z)
+    (hw : w ∈ signedPermutations) :
+    mul (symbol (i.lift.val.mul w)).2 (v.val (symbol (i.lift.val.mul w)).1) = v.val i.code := by
+  have h := v.property.2.1 ⟨i.code, i.code_bound⟩ w hw
+  simp only [signedRelation, lift_code, eval_insert, eval, one_mul, add_zero] at h
+  apply add_right_cancel _ _ (v.val i.code)
+  rw [f64_add_comm _ (v.val i.code), h, add_self]
+
+theorem three_at_point (v : Dual) (i : Bykovskii.Point 223) :
+    v.val i.code +₆₄
+      (mul (symbol (i.lift.val.mul rotation)).2 (v.val (symbol (i.lift.val.mul rotation)).1) +₆₄
+        mul (symbol (i.lift.val.mul (rotation.mul rotation))).2
+          (v.val (symbol (i.lift.val.mul (rotation.mul rotation))).1)) = zero := by
+  have h := v.property.2.2 ⟨i.code, i.code_bound⟩
+  simpa only [threeTerm, lift_code, eval_insert, eval, one_mul, add_zero] using h
 
 private def inputRows : List Row :=
   (((List.range cosetCount).filter fun i => orbitRepresentatives[i]!).flatMap

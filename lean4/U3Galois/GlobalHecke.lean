@@ -364,6 +364,13 @@ theorem hecke_scale {D : LevelMatrix N} (R : Representatives D) (a : K) (v : Coi
   induction v using Quot.inductionOn with
   | _ x => exact heckeCycle_scale C R a x
 
+theorem hecke_add {D : LevelMatrix N} (R : Representatives D) (x y : Coinvariants C) :
+    hecke C R (x+y) = hecke C R x + hecke C R y := by
+  induction x using Quot.inductionOn with
+  | _ u =>
+    induction y using Quot.inductionOn with
+    | _ v => exact heckeCycle_add C R u v
+
 theorem hecke_symbol {D : LevelMatrix N} (R : Representatives D) (A : Mat3Z) (c : K) :
     hecke C R (c • ofCycle (modularSymbol A)) =
       sumOver (fun B => (C.weight B * c) • ofCycle (modularSymbol (B.val.mul A))) R.entries := by

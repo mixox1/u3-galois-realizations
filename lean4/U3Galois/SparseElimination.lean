@@ -104,7 +104,7 @@ def insert (key : Nat → Nat) (i : Nat) (a : F64) : Row → Row
     else
       (j, b) :: insert key i a rest
 
-private theorem eval_insert (key : Nat → Nat) (v : Nat → F64) (i : Nat) (a : F64)
+theorem eval_insert (key : Nat → Nat) (v : Nat → F64) (i : Nat) (a : F64)
     (row : Row) : eval v (insert key i a row) = a *₆₄ v i +₆₄ eval v row := by
   induction row with
   | nil =>
