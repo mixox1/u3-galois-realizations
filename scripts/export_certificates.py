@@ -20,6 +20,7 @@ import argparse
 import json
 import time
 from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 
 from sl3_sharbly import (
@@ -115,6 +116,8 @@ def primitive_root(N):
 
 
 def mat_mul_F(A, B, F):
+    if not A:
+        return []
     m, k, n = len(A), len(A[0]), len(B[0])
     ADD, MUL = F.ADD, F.MUL
     C = [[0] * n for _ in range(m)]
@@ -251,28 +254,24 @@ def cubic_info(t1, t2, d, F):
     return rts, C, pord, H
 
 
-def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):
+@dataclass
+class Reconstruction:
+    num_cosets: int
+    num_gens: int
+    basis_cosets: list
+    gen_to_vec: list
+    involution: list
+    hecke: dict
+
+    @property
+    def dimension(self):
+        return len(self.basis_cosets)
+
+
+def reconstruct_space(N, order, F, cert_primes, chi):
+    """Compute the Steinberg coinvariants and Hecke operators for the supplied even character."""
     t0 = time.time()
     ADD, SUB, NEG, MUL, INV, CONJ = F.ADD, F.SUB, F.NEG, F.MUL, F.INV, F.CONJ
-    gN = primitive_root(N)
-    # Build canonical character chi : (Z/NZ)^* -> mu_{order} subset F^*!
-    chi = [0] * N
-    if F.size == 81:
-        assert order == 10 and (N - 1) % 20 == 0
-        # Generator of F_81^* has index 2 (log=1), so zeta_10 = t^8 -> index 1 + 8 = 9!
-        cur = 1
-        for k in range(N - 1):
-            chi[cur] = 1 + ((k * 8) % 80)
-            cur = (cur * gN) % N
-        zeta_val = 9
-    else:
-        assert F.size == 64 and order == 3 and (N - 1) % 3 == 0
-        ztab = [1, F.W_F4, F.W2_F4]
-        cur = 1
-        for k in range(N - 1):
-            chi[cur] = ztab[k % 3]
-            cur = (cur * gN) % N
-        zeta_val = F.W_F4
     assert chi[N - 1] == 1
     assert all(CONJ[chi[u]] == INV[chi[u]] for u in range(1, N))
 
@@ -400,8 +399,30 @@ def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):
         Tp, Bp = H_mats[(p, "Tp1")], H_mats[(p, "Tpp")]
         assert mat_mul_F(Tp, Bp, F) == mat_mul_F(Bp, Tp, F)
         Tp_q = [[CONJ[x] for x in row] for row in Tp]
-        assert mat_mul_F(A_tau, Tp_q, F) == [[MUL[chi[p]][x] for x in row] for row in mat_mul_F(Bp, A_tau, F)]
+        assert mat_mul_F(A_tau, Tp_q, F) == [[MUL[chi[p % N]][x] for x in row] for row in mat_mul_F(Bp, A_tau, F)]
     print(f"  Built & verified A_tau and Hecke matrices for primes {cert_primes}!", flush=True)
+    return Reconstruction(nc, num_gens, basis_cosets, gen_to_vec, A_tau, H_mats)
+
+
+def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):
+    ADD, SUB, NEG, MUL, INV, CONJ = F.ADD, F.SUB, F.NEG, F.MUL, F.INV, F.CONJ
+    gN = primitive_root(N)
+    # Build the canonical character with the prescribed value at the primitive root.
+    if F.size == 81:
+        assert order == 10 and (N - 1) % 20 == 0
+        zeta_val = 9  # t^8 in the logarithmic encoding
+    else:
+        assert F.size == 64 and order == 3 and (N - 1) % 3 == 0
+        zeta_val = F.W_F4
+    chi = [0] * N
+    cur, z = 1, 1
+    for _ in range(N - 1):
+        chi[cur] = z
+        cur, z = cur * gN % N, MUL[z][zeta_val]
+
+    reconstruction = reconstruct_space(N, order, F, cert_primes, chi)
+    dim = reconstruction.dimension
+    A_tau, H_mats = reconstruction.involution, reconstruction.hecke
 
     # Locate all irreducible unitary 1D eigenclasses at p0 = cert_primes[0] (or p0, p1)!
     # Scan all F elements a0 with unitary b0 = chi(p0)^-1 * a0^q and find 1D ker of (T_{p0}-a0, B_{p0}-b0)
@@ -409,7 +430,7 @@ def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):
     p_sing = target_specs["singer_prime"]
     ord_sing = target_specs["singer_order"]
     Tp0, Bp0 = H_mats[(p_sing, "Tp1")], H_mats[(p_sing, "Tpp")]
-    chip0_inv = INV[chi[p_sing]]
+    chip0_inv = INV[chi[p_sing % N]]
 
     found_classes = []
     for a0 in range(F.size):
@@ -466,8 +487,7 @@ def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):
 
         # Expand phi_b to ALL num_gens generators: phi_gens[g] = phi_b . gen_to_vec[g]!!
         phi_gens = []
-        for g in range(num_gens):
-            vg = gen_to_vec[g]
+        for vg in reconstruction.gen_to_vec:
             s = 0
             for i in range(dim):
                 if vg[i]: s = ADD[s][MUL[phi_b[i]][vg[i]]]
@@ -501,7 +521,8 @@ def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):
                         s1 = ADD[s1][MUL[phi_b[i]][Tp[i][j]]]
                         s2 = ADD[s2][MUL[phi_b[i]][Bp[i][j]]]
                 assert s1 == MUL[ap][phi_b[j]] and s2 == MUL[bp][phi_b[j]]
-            chip_inv = INV[chi[p]]
+            chi_p = chi[p % N]
+            chip_inv = INV[chi_p]
             assert bp == MUL[chip_inv][CONJ[ap]]
             t1 = ap if (F.p == 2 or p % 3 == 1) else NEG[ap]
             t2 = bp if (F.p == 2 or p % 3 == 1) else NEG[bp]
@@ -509,7 +530,7 @@ def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):
             orders_sig.append((p, pord))
             hecke_data[str(p)] = {
                 "p": p,
-                "chi_p": chi[p],
+                "chi_p": chi_p,
                 "chi_p_inv": chip_inv,
                 "a_p": ap,
                 "b_p": bp,
@@ -574,10 +595,10 @@ def build_space_and_export(N, order, F, cert_primes, target_specs, *, check):
             },
             "chi_table": chi,
             "space": {
-                "num_cosets": nc,
-                "num_gens": num_gens,
+                "num_cosets": reconstruction.num_cosets,
+                "num_gens": reconstruction.num_gens,
                 "dim": dim,
-                "basis_cosets": basis_cosets,
+                "basis_cosets": reconstruction.basis_cosets,
             },
             "A_tau_matrix": A_tau,
             "eigenclass": {

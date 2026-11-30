@@ -7,6 +7,16 @@ The [manuscript](paper/u3_galois.pdf) establishes the following realizations und
 
 The repository provides code to reconstruct the four modular-symbol computations and several ways to check the resulting certificates. The passage from Hecke eigenclasses to Galois representations and the identification of the Galois groups are proved in the manuscript.
 
+## Published benchmarks
+
+The [results tables](benchmarks/RESULTS.md) report the comparisons with published dimensions and Hecke eigenvalues. The [benchmark guide](benchmarks/README.md) explains the reference data, the two character-sign controls and the independent reconstruction of the four target eigenclasses.
+
+```bash
+python3 scripts/benchmark_published.py --quick
+python3 scripts/benchmark_published.py --jobs 4
+python3 benchmarks/independent.py
+```
+
 ## Repository Layout
 
 ```text

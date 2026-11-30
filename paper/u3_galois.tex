@@ -217,9 +217,11 @@ $K^{(r)} \trianglelefteq K_0(N) \subset \GL_3(\widehat{\Z})$ by
 $K(r)_r = \{g \in \GL_3(\Z_r) : g \equiv I_3 \pmod r\}$, and $K^{(r)} := K_1(N) \cap K(r)$
 (with full $\GL_3(\Z_v)$ at all $v \notin \{N, r\}$). Then $K^{(r)}$ is normal in $K_0(N)$
 with finite quotient $G_r := K_0(N)/K^{(r)} \cong (\Z/N\Z)^\times \times \GL_3(\Z/r\Z)$.
-Moreover, $K^{(r)}$ is \emph{neat}: any $g \in \GL_3(\Q) \cap h K^{(r)} h^{-1}$ has
-eigenvalues in $\overline{\Q}_r$ congruent to $1 \pmod r$, and by Minkowski's lemma
-($r \ge 5$) the only root of unity $\equiv 1 \pmod r$ is $1$; hence every arithmetic
+Moreover, $K^{(r)}$ is \emph{neat}: the eigenvalues of any
+$g \in \GL_3(\Q) \cap h K^{(r)} h^{-1}$ belong to $1+r\mathcal{O}_{\overline{\Q}_r}$, since
+the $r$-component is conjugate to $I_3+rA$ with $A$ integral. This multiplicative group is
+torsion-free for odd $r$: a nontrivial root of unity congruent to $1$ modulo the maximal
+ideal has order $r^s$ and $v_r(\zeta-1)=1/(r^{s-1}(r-1))<1$. Thus every arithmetic
 stabilizer $\Gamma_i$ on the connected components of the locally symmetric space
 \[
   X_{K^{(r)}} := \GL_3(\Q) \backslash \GL_3(\A) / K^{(r)} \cdot \R_{>0} \OO_3(\R)
@@ -234,22 +236,26 @@ $g_0 \in \SL_3(\R)$ (connected), so $\GL_3(\Q)$ acts \emph{orientation-preservin
 Consequently, the orientation character in Borel--Serre duality is trivial, and
 \cite[Theorem~11.4.2]{BorelSerre1973} applied componentwise to the torsion-free manifolds
 $\Gamma_i \backslash D$ (with trivial local system $\F_\ell$, tensored up to $\F_{q^2}$)
-yields a canonical $(\T^{rN} \times G_r)$-equivariant isomorphism
+yields a canonical isomorphism
 \[
   H^3(X_{K^{(r)}}, \F_\ell) \otimes_{\F_\ell} \F_{q^2}
   \;\xrightarrow{\;\sim\;}\;
   H_0\Bigl(\GL_3(\Q),\; \St_3 \otimes_\Z \F_{q^2}\bigl[\GL_3(\A_f)/K^{(r)}\bigr]\Bigr),
 \]
-where $\T^{rN}$ is the abstract spherical Hecke algebra away from $\{r, N\}$.
-In this identification the cap-product isomorphism exchanges cohomological restriction
-and transfer with homological transfer and pushforward, respectively. This compatibility,
-together with naturality under conjugation, gives the equivariance for the Hecke
-correspondences. Right translation acts by permuting the adelic components.
+Let $\T^{rN}$ be the abstract spherical Hecke algebra away from $\{r,N\}$. For a good
+adelic double coset $K^{(r)}sK^{(r)}$, write $\pi_1$ and $\pi_s$ for the maps from the
+level $K^{(r)}\cap s K^{(r)}s^{-1}$ given by $[x]\mapsto[x]$ and $[x]\mapsto[xs]$.
+The convolution action on cohomology is $\operatorname{Tr}_{\pi_1}\pi_s^*$, which on functions
+sums $f(xs_j)$ over the cosets $s_jK^{(r)}$ in the double coset.
+Cap product identifies this with homological transfer along $\pi_s$ followed by
+pushforward along $\pi_1$. Thus on the right-hand side the action is the sum of the
+shifts by representatives of $K^{(r)}s^{-1}K^{(r)}/K^{(r)}$.
 
 Define the character $\psi : K_0(N) \to \F_{q^2}^\times$ by
 $\psi(k) := \chi(k_{N,3,3})^{-1}$; since $\psi$ is trivial on $K^{(r)}$, it factors through
-$G_r$. Taking $(G_r, \psi)$-coinvariants on the right commutes with $\T^{rN}$ (supported
-away from $\{N, r\}$) and is right-exact, giving a $\T^{rN}$-equivariant surjection
+$G_r$. Its right action $[g]\cdot k=[gk]$ on the adelic coset labels includes all connected
+components and commutes with $\T^{rN}$. Taking twisted coinvariants for this action is
+right-exact and gives a $\T^{rN}$-equivariant surjection
 \[
   \begin{aligned}
     \pi_r : H^3(X_{K^{(r)}},\F_\ell) \otimes_{\F_\ell} \F_{q^2}
@@ -263,12 +269,16 @@ $\GL_3(\A_f) = \GL_3(\Q) \cdot K_0(N)$ with
 $\GL_3(\Q) \cap K_0(N) = \Gamma_0(N) \times \{\pm I_3\}$. Because $-I_3$ acts trivially on
 $\St_3$ (being scalar) and trivially on $\F_{q^2}(\psi)$ (since $\chi$ is even), Shapiro's
 lemma identifies the target of $\pi_r$ with $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$
-with coinvariant rule \eqref{eq:coinv}. Under this identification, for any $p \nmid rN$ and
-$\alpha \in R_{p,1}$, the adelic element
+with coinvariant rule \eqref{eq:coinv}. Under this identification, the cohomological
+double coset of $s_p=\diag(1,1,p)$ at $p\nmid rN$ uses the shifts
+$(\alpha^{-1})_p\times 1^p$ on homology for $\alpha\in R_{p,1}$. These give the local
+cosets because $\Gamma_0(N)$ is dense in $\SL_3(\Z_p)$ and diagonal unit matrices
+commuting with $s_p$ supply all unit determinants. The identity
 $(\alpha^{-1})_p \times 1^p = (\alpha^{-1})_{\mathrm{diag}} \cdot (1_p \times \alpha^p)$
-sends $[M] \otimes (1 \otimes c)$ to $[\alpha M] \otimes (1 \otimes \psi(\alpha)c) =
+shows that this shift sends $[M] \otimes (1 \otimes c)$ to $[\alpha M] \otimes (1 \otimes \psi(\alpha)c) =
 [\alpha M] \otimes \chi(\alpha_{3,3})^{-1} c$, matching \eqref{eq:hecke} identically;
-likewise the central operator $T_{p,3}$ corresponding to $(p^{-1} I_3)_p \times 1^p$ acts as
+the same argument applies to $R_{p,p}$. The central cohomological double coset of
+$pI_3$ uses the shift $(p^{-1} I_3)_p \times 1^p$, giving
 $[p M] \otimes \psi(p I_3)c = [M] \otimes \chi(p)^{-1} c$.
 
 Because $\pi_r$ is a $\T^{rN}$-equivariant surjection of finite-dimensional vector spaces,
@@ -283,35 +293,32 @@ correspondence gives a continuous semisimple representation $\bar\sigma_r$ of
 $G_{\Q,\{\ell,r,N\}}$ \cite[Theorem~2.12 and Example~2.34]{Chenevier2014}.
 This construction applies in both characteristics under consideration.
 
-We spell out the normalization at $p\nmid\ell rN$. Let $h_i^+$ and $h_i^-$ be the
-eigenvalues of the unnormalized double cosets of
-$\diag(p^{\pm1}I_i,I_{3-i})$ at $p$. Put $h_0^+=1$. The identification above gives
-$(h_1^-,h_2^-,h_3^-)=(a_p,b_p,\chi(p)^{-1})$. Multiplication by the central double
-coset of $p^{-1}I_3$ gives $h_i^-=h_{3-i}^+/h_3^+$. In the normalized Satake
+We spell out the normalization at $p\nmid\ell rN$. Let $h_i$ be the eigenvalue of the
+unnormalized cohomological double coset of $\diag(p I_i,I_{3-i})$ at $p$. The identification
+above gives $(h_1,h_2,h_3)=(a_p,b_p,\chi(p)^{-1})$. In the normalized Satake
 transform, the positive double coset is $p^{i(3-i)/2}$ times the $i$th elementary
 symmetric polynomial. Scholze's Frobenius polynomial multiplies that normalized
 symmetric polynomial by $p^{2i}$ in rank three \cite[Corollary~5.4.3]{Scholze2015}.
-Thus $e_i(g)=p^{i(i+1)/2}h_i^+$, where $g$ denotes $\bar\sigma_r$ of geometric
+Thus $e_i(g)=p^{i(i+1)/2}h_i$, where $g$ denotes $\bar\sigma_r$ of geometric
 Frobenius and $e_i$ is the $i$th elementary symmetric function of its eigenvalues.
-For the trivial spherical representation, $h_1^+=h_2^+=1+p+p^2$ and $h_3^+=1$,
+For the trivial spherical representation, $h_1=h_2=1+p+p^2$ and $h_3=1$,
 giving geometric Frobenius eigenvalues $p,p^2,p^3$ in this normalization.
-Passing to arithmetic Frobenius and twisting by $\chi_{\mathrm{cyc}}^3$, where
-$\chi_{\mathrm{cyc}}$ is the mod-$\ell$ cyclotomic character, gives
+On arithmetic Frobenius the dual representation has matrix $g^T$. Twisting this dual
+by the inverse of the mod-$\ell$ cyclotomic character $\chi_{\mathrm{cyc}}$ gives
 \[
-  e_i(p^3g^{-1})
-    = p^{3i}\frac{e_{3-i}(g)}{e_3(g)}
-    = p^{i(i-1)/2} h_i^- .
+  e_i(p^{-1}g^T)=p^{-i}e_i(g)=p^{i(i-1)/2}h_i.
 \]
 These are the coefficients in \eqref{eq:frob_charpoly} for
-$\bar\rho^{(r)}=\bar\sigma_r\otimes\chi_{\mathrm{cyc}}^3$.
+$\bar\rho^{(r)}=\bar\sigma_r^\vee\otimes\chi_{\mathrm{cyc}}^{-1}$.
 
-Finally, carrying out the construction for two distinct auxiliary primes $r = 5$ and $r = 7$
-produces representations $\bar\rho^{(5)}$ and $\bar\rho^{(7)}$ with identical Frobenius
-characteristic polynomials at all $p \nmid 35\ell N$. By the Chebotarev density theorem and
+Finally, choose two distinct auxiliary primes $r_1,r_2\ge 5$ outside $\{\ell,N\}$.
+The representations $\bar\rho^{(r_1)}$ and $\bar\rho^{(r_2)}$ have identical Frobenius
+characteristic polynomials at all $p \nmid r_1r_2\ell N$. By the Chebotarev density theorem and
 the characteristic-polynomial Brauer--Nesbitt theorem \cite[Theorem~30.16]{CurtisReiner1962}
-(valid in all characteristics), $\bar\rho^{(5)} \cong \bar\rho^{(7)}$, so the common
-representation $\bar\rho$ is unramified at both $5$ and $7$, hence unramified outside
-$\{\ell, N\}$.
+(valid in all characteristics), $\bar\rho^{(r_1)} \cong \bar\rho^{(r_2)}$, so the common
+representation $\bar\rho$ is unramified outside $\{\ell,N\}$ and satisfies
+\eqref{eq:frob_charpoly} at every $p\nmid\ell N$. In our applications we take
+$r_1=5$ and $r_2=7$, using $r=7$ for $p=5$ and $r=5$ for $p=7$.
 \end{proof}
 
 \begin{remark}[Normalization and the projective image]
@@ -618,13 +625,18 @@ $\mathcal{C}_1$ parabolic ($2^{3+6}:21$, order $10{,}752$),
 $\mathcal{C}_1$ non-isotropic line stabilizer ($3 \times \SL_2(8)$, order $1{,}512$),
 $\mathcal{C}_2$ imprimitive ($(9 \times 3):S_3$, order $162$),
 $\mathcal{C}_3$ Singer normalizer ($19:3$, order $57$), and
-$\mathcal{C}_5$ unitary subfield subgroup ($\PGU_3(2) \cong 3^2:Q_8.3$, order $216$).
+$\mathcal{C}_5$ unitary subfield subgroups (three conjugacy classes of
+$\PGU_3(2) \cong 3^2:Q_8.3$, each of order $216$).
 The unique maximal subgroup order divisible by $19$ is $57 = 3 \cdot 19$.
 
-(3) Every automorphism of $U_3(9)$ preserves element orders. Since the three Frobenius order
-pairs on the unramified primes $\{2, 13\}$ are pairwise distinct, no two $K_i$ can
-coincide. Because $U_3(9)$ is non-abelian simple, Goursat's lemma implies
-$\Gal(K_1 K_2 K_3/\Q) \cong U_3(9)^3$.
+(3) Write $S=U_3(9)$. By Goursat's lemma and simplicity of $S$, a proper subdirect
+product in $S\times S$ is the graph of an automorphism. Automorphisms preserve element
+orders, so the Frobenius order pairs at $2$ and $13$ rule out each such graph. Let
+$H=\Gal(K_1 K_2 K_3/\Q)\subseteq S^3$. Since every pairwise projection is surjective,
+Goursat's lemma applied to $(S\times S)\times S$ shows that if $H$ were proper it
+would be the graph of a surjection $S\times S\to S$. The two factor images are
+commuting normal subgroups of $S$, so only one can be nontrivial. Such a surjection
+would force a graph on a pair of factors, which has been ruled out. Hence $H=S^3$.
 \end{proof}
 
 %% =============================================================================

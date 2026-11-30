@@ -1,0 +1,84 @@
+{
+  "sources": {
+    "VG1": {
+      "title": "van Geemen, van der Kallen, Top and Verberkmoes, Table 1",
+      "url": "https://www.math.rug.nl/~top/vGvdKTV.pdf#page=7"
+    },
+    "VG2": {
+      "title": "van Geemen, van der Kallen, Top and Verberkmoes, §2.6 and Table 2",
+      "url": "https://www.math.rug.nl/~top/vGvdKTV.pdf#page=8"
+    },
+    "DD": {
+      "title": "De Witt and Doud, Table 1",
+      "url": "https://arxiv.org/pdf/1410.8380#page=4"
+    },
+    "APS": {
+      "title": "Ash, Pollack and Soares, §§5–6 and Tables 2–3",
+      "url": "https://dpollack.web.wesleyan.edu/papers/modtwo.pdf#page=14"
+    },
+    "ADP": {
+      "title": "Ash, Doud and Pollack, §5.2 and Table 4",
+      "url": "https://dpollack.web.wesleyan.edu/papers/ADP.pdf#page=31"
+    }
+  },
+  "rational_dimensions": {
+    "11": 2, "13": 0, "17": 2, "19": 2, "23": 4, "29": 4, "31": 4,
+    "37": 4, "41": 6, "43": 6, "47": 8, "53": 10, "59": 10, "61": 10,
+    "67": 10, "71": 12, "73": 10, "79": 14, "163": 26
+  },
+  "eigenvalue_cases": [
+    {
+      "id": "vg-53-f2", "source": "VG2", "level": 53, "ell": 2, "kind": "conjugate",
+      "discriminant_parameter": -11, "primes": [3, 5, 7, 11, 13, 17, 19, 23],
+      "coefficients": [[-1, 1], [1, 0], [-3, 0], [1, 0], [-8, -6], [22, 0], [11, 3], [-11, 1]]
+    },
+    {
+      "id": "vg-53-f3", "source": "VG2", "level": 53, "ell": 3, "kind": "conjugate",
+      "discriminant_parameter": -11, "primes": [2, 5, 7, 11, 13, 17, 19, 23],
+      "coefficients": [[-2, -1], [1, 0], [-3, 0], [1, 0], [-8, -6], [22, 0], [11, 3], [-11, 1]]
+    },
+    {
+      "id": "adp-13-f3", "source": "ADP", "level": 13, "ell": 3, "kind": "dihedral",
+      "primes": [5, 7, 11, 17, 19, 23], "quartic_coefficient": 1
+    },
+    {
+      "id": "adp-37-f3", "source": "ADP", "level": 37, "ell": 3, "kind": "dihedral",
+      "primes": [5, 7, 11, 17, 19, 23], "quartic_coefficient": 5
+    },
+    {
+      "id": "adp-61-f3", "source": "ADP", "level": 61, "ell": 3, "kind": "dihedral",
+      "primes": [5, 7, 11, 17, 19, 23], "quartic_coefficient": -7
+    },
+    {
+      "id": "adp-73-f3", "source": "ADP", "level": 73, "ell": 3, "kind": "dihedral",
+      "primes": [5, 7, 11, 17, 19, 23], "quartic_coefficient": 34
+    },
+    {
+      "id": "dd-163-f5", "source": "DD", "level": 163, "ell": 5, "kind": "pairs",
+      "primes": [2, 3, 7, 11, 13, 17, 19, 23],
+      "eigenvalues": [
+        [[4, 1], [4, 1], [1, 0], [0, 0], [3, 3], [4, 1], [0, 2], [0, 4]],
+        [[1, 4], [1, 4], [0, 1], [0, 0], [3, 3], [1, 4], [2, 0], [4, 0]],
+        [[2, 2], [2, 0], [1, 0], [2, 2], [3, 3], [4, 1], [4, 3], [3, 3]],
+        [[2, 2], [0, 2], [0, 1], [2, 2], [3, 3], [1, 4], [3, 4], [3, 3]],
+        [[3, 4], [2, 0], [2, 2], [0, 0], [3, 3], [2, 2], [0, 2], [2, 0]],
+        [[4, 3], [0, 2], [2, 2], [0, 0], [3, 3], [2, 2], [2, 0], [0, 2]]
+      ]
+    },
+    {
+      "id": "aps-251-f2", "source": "APS", "level": 251, "ell": 2, "kind": "septic",
+      "primes": [3, 5, 7, 11, 13, 17],
+      "polynomials": [[-2, 5, 2, -9, 10, -3, -2, 1], [-2, -2, 2, -2, 3, 1, -3, 1]]
+    },
+    {
+      "id": "flag-7-f64", "source": "Flag", "level": 7, "ell": 2, "kind": "flag",
+      "field_size": 64, "generator": 3, "character_order": 3, "generator_value": 58,
+      "primes": [3, 5, 11, 13]
+    },
+    {
+      "id": "flag-11-f81", "source": "Flag", "level": 11, "ell": 3, "kind": "flag",
+      "field_size": 81, "generator": 2, "character_order": 5, "generator_value": 17,
+      "primes": [2, 5, 7, 13, 19]
+    }
+  ]
+}
