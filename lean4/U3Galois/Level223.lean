@@ -95,21 +95,24 @@ private def emptyPivots : Array Row := Array.replicate cosetCount []
 private def elimination : Option (Array Row) :=
   eliminate key cosetCount inputRows emptyPivots
 
--- The proof uses the checked pivot equations rather than reducing the large
--- computed table during kernel conversion.
-private opaque pivots : Array Row := elimination.getD #[]
-
-set_option maxHeartbeats 0 in
-private theorem elimination_ok : elimination = some pivots := by native_decide
+-- Keep the large computation out of routine elaboration.
+@[irreducible] private def pivots : Array Row := elimination.getD #[]
 
 private theorem pivots_sound (v : Dual) (i : Nat) : eval v.val pivots[i]! = zero := by
-  apply eliminate_sound key cosetCount inputRows emptyPivots pivots v.val (inputRows_sound v) _ elimination_ok
-  intro j
-  by_cases h : j < cosetCount
-  · simp [emptyPivots, h, getElem!_pos, eval]
-  · rw [getElem!_neg]
-    · rfl
-    · simpa [emptyPivots] using h
+  unfold pivots
+  cases he : elimination with
+  | none =>
+    simp [Option.getD]
+    rfl
+  | some rows =>
+    change eval v.val rows[i]! = zero
+    apply eliminate_sound key cosetCount inputRows emptyPivots rows v.val (inputRows_sound v) _ he
+    intro j
+    by_cases h : j < cosetCount
+    · simp [emptyPivots, h, getElem!_pos, eval]
+    · rw [getElem!_neg]
+      · rfl
+      · simpa [emptyPivots] using h
 
 @[irreducible] def basisIds : Array Nat :=
   basis_N223.map fun (a, b, c) => (symbol (liftCoset a b c)).1

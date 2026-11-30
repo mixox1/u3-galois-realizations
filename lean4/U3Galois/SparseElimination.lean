@@ -22,23 +22,30 @@ private def invTable : Vector F64 64 := Vector.ofFn f64Inv
 local infixl:65 " +₆₄ " => f64Add
 local infixl:70 " *₆₄ " => mul
 
-private theorem add_assoc : ∀ a b c : F64, (a +₆₄ b) +₆₄ c = a +₆₄ (b +₆₄ c) := by
-  native_decide
-theorem add_zero : ∀ a : F64, a +₆₄ zero = a := by native_decide
-theorem zero_add : ∀ a : F64, zero +₆₄ a = a := by native_decide
-theorem add_self : ∀ a : F64, a +₆₄ a = zero := by native_decide
-theorem mul_zero : ∀ a : F64, a *₆₄ zero = zero := by native_decide
-theorem zero_mul : ∀ a : F64, zero *₆₄ a = zero := by native_decide
-theorem one_mul : ∀ a : F64, one *₆₄ a = a := by native_decide
+private theorem add_assoc : ∀ a b c : F64, (a +₆₄ b) +₆₄ c = a +₆₄ (b +₆₄ c) := f64_add_assoc
+theorem add_zero : ∀ a : F64, a +₆₄ zero = a := by decide +kernel
+theorem zero_add (a : F64) : zero +₆₄ a = a := (f64_add_comm zero a).trans (add_zero a)
+theorem add_self : ∀ a : F64, a +₆₄ a = zero := by decide +kernel
+theorem mul_zero : ∀ a : F64, a *₆₄ zero = zero := by
+  simp only [mul_eq]
+  decide +kernel
+theorem zero_mul : ∀ a : F64, zero *₆₄ a = zero := by
+  simp only [mul_eq]
+  decide +kernel
+theorem one_mul : ∀ a : F64, one *₆₄ a = a := by
+  simp only [mul_eq]
+  decide +kernel
 theorem add_right_cancel (a b c : F64) (h : a +₆₄ c = b +₆₄ c) : a = b := by
   have h' := congrArg (fun x => x +₆₄ c) h
   simpa only [add_assoc, add_self, add_zero] using h'
 private theorem mul_assoc : ∀ a b c : F64, (a *₆₄ b) *₆₄ c = a *₆₄ (b *₆₄ c) := by
-  native_decide
+  simpa only [mul_eq] using f64_mul_assoc
 private theorem add_mul : ∀ a b c : F64, (a +₆₄ b) *₆₄ c = a *₆₄ c +₆₄ b *₆₄ c := by
-  native_decide
+  intro a b c
+  rw [mul_eq, mul_eq, mul_eq, f64_mul_comm (f64Add a b) c, f64_mul_comm a c, f64_mul_comm b c]
+  exact f64_mul_add c a b
 private theorem mul_add : ∀ a b c : F64, a *₆₄ (b +₆₄ c) = a *₆₄ b +₆₄ a *₆₄ c := by
-  native_decide
+  simpa only [mul_eq] using f64_mul_add
 
 instance : Std.Associative f64Add := ⟨add_assoc⟩
 instance : Std.Commutative f64Add := ⟨f64_add_comm⟩

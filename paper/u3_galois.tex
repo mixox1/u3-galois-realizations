@@ -871,6 +871,18 @@ presentation, the attachment of Galois representations, and the group
 classification use the results cited above. The SageMath and Magma scripts
 check supplied matrices and polynomials.
 
+For Proposition~\ref{prop:unitary_descent}, Lean proves the matrix descent
+argument. It normalizes the coefficient-field cocycle, constructs a single
+invariant nondegenerate Hermitian form, and finds an orthonormal basis also in
+characteristic two. It proves the determinant cube criterion for projective
+membership in $\PSU_3$ and verifies the determinant conditions over $\F_{64}$
+and $\F_{81}$. Lean's kernel checks the finite-field arithmetic used in these
+two specializations. The Lean theorem starts from the representation supplied by
+Scholze's attachment. Its stated inputs include Frobenius conjugacy coverage
+from Chebotarev, the two Brauer--Nesbitt comparisons, the scalar commutant from
+Schur's lemma, and the fixed-field, cyclic-norm, and matrix Hilbert~90 facts
+used in the coefficient descent.
+
 The same reconstruction reproduces $19$ published characteristic-zero dimensions
 and $15$ selected finite-characteristic eigensystems at seven levels
 \cite{vanGeemen1997,AshDoudPollack2002,AshPollackSoares2004,DeWittDoud2009}.
