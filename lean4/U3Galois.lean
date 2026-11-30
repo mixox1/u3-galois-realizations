@@ -10,5 +10,6 @@ import U3Galois.RationalTau
 import U3Galois.GlobalHecke
 import U3Galois.CertifiedEvaluation
 import U3Galois.Level223Geometry
+import U3Galois.Eigenspace223
 import U3Galois.Proposition42
 import U3Galois.DescentFiniteFields

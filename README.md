@@ -107,6 +107,8 @@ Lean's kernel checks the finite-field arithmetic used in Proposition 4.2 and its
 
 At level $223$, `U3Galois.Level223.full_dual_coordinates` proves that any assignment to the 41 listed basis symbols extends uniquely to a solution of the full finite Bykovskii presentation over $\mathbb{F}_{64}$. `U3Galois.Level223.hecke_at_three` evaluates the original Ash–Rudolph routine on the resulting coordinate covectors and recovers every entry of the two recorded matrices at $p=3$.
 
+`U3Galois.HeckeAtThree.firstAt3` and `secondAt3` prove completeness of the exact representative lists at level $223$ and $p=3$. The checked reduction recovers both $41\times41$ matrices, and `U3Galois.Bykovskii.geometric_eigenline223` proves that the stored covector spans the full eigenspace of the first operator. The global conclusion of Corollary 3.2 at this level has the remaining commutation premise `CommutesAtThree223`.
+
 ### 5. LaTeX manuscript compilation
 
 ```bash

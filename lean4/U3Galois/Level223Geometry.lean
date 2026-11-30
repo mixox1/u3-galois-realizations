@@ -207,20 +207,28 @@ theorem geometric_coordinates223 (B : Presentation Field64) :
 def phi223 (B : Presentation Field64) : Dual character223 :=
   liftCoordinates223 B phiCoordinates223
 
-def phiLeaf223 (A : Frame) : Field64 :=
+def coordinateLeaf223 (x : Level223.Coordinates) (A : Frame) : Field64 :=
   let r := Level223.symbol A.val
-  ⟨SparseElimination.mul r.2 ((Level223.reconstruct phiCoordinates223).val r.1)⟩
+  ⟨SparseElimination.mul r.2 ((Level223.reconstruct x).val r.1)⟩
 
-theorem phi223_reduction (B : Presentation Field64) (A : Mat3Z) (r : Reduction A) :
-    r.scalarValue phiLeaf223 = (phi223 B).apply (Coinvariants.ofCycle (modularSymbol A)) := by
-  apply r.scalarValue_correct character223 (phi223 B) phiLeaf223
+def phiLeaf223 := coordinateLeaf223 phiCoordinates223
+
+theorem coordinate_reduction223 (B : Presentation Field64) (x : Level223.Coordinates)
+    (A : Mat3Z) (r : Reduction A) :
+    r.scalarValue (coordinateLeaf223 x) =
+      (liftCoordinates223 B x).apply (Coinvariants.ofCycle (modularSymbol A)) := by
+  apply r.scalarValue_correct character223 (liftCoordinates223 B x) (coordinateLeaf223 x)
   intro U
-  let v := Level223.reconstruct phiCoordinates223
+  let v := Level223.reconstruct x
   change (⟨SparseElimination.mul (Level223.symbol U.val).2 (v.val (Level223.symbol U.val).1)⟩ : Field64) = _
-  rw [← symbolValue v U, geometric_normal character223 S223 U, (phi223 B).scale]
+  rw [← symbolValue v U, geometric_normal character223 S223 U, (liftCoordinates223 B x).scale]
   change _ = _ • (geometricDual223 B v).apply (geometric character223 (S223.index U).lift)
   rw [geometricDual223_value]
   rfl
+
+theorem phi223_reduction (B : Presentation Field64) (A : Mat3Z) (r : Reduction A) :
+    r.scalarValue phiLeaf223 = (phi223 B).apply (Coinvariants.ofCycle (modularSymbol A)) :=
+  coordinate_reduction223 B phiCoordinates223 A r
 
 theorem phi223_intertwining (B : Presentation Field64) (p : GoodIndex 223) :
     dualTau character223 (by decide) (dualT1 character223 (by decide) p (phi223 B)) =
