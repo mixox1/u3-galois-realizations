@@ -13,7 +13,7 @@
 \hypersetup{
   colorlinks=true,
   allcolors=linkblue,
-  pdftitle={Realizing U3(8), U3(9) and the cube of U3(9) over Q via torsion modular symbols}
+  pdftitle={Realizing U3(8), U3(9) and the cube of U3(9) over Q via modular symbols in characteristics 2 and 3}
 }
 \raggedbottom
 
@@ -66,8 +66,8 @@
 \newcommand{\Sz}{\mathrm{Sz}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
 
-\title[Unitary Galois groups from torsion modular symbols]
-  {Realizing $U_3(8)$, $U_3(9)$ and $U_3(9)^3$ over $\Q$ via torsion modular symbols}
+\title[Unitary Galois groups from modular symbols]
+  {Realizing $U_3(8)$, $U_3(9)$ and $U_3(9)^3$ over $\Q$ via modular symbols in characteristics $2$ and $3$}
 
 \author{}
 \date{November 29, 2026}
@@ -101,8 +101,14 @@ problem over $\Q$ was open for $U_3(8)$ and $U_3(9)$ \cite{Zywina2025}. Subseque
 give realizations of two other groups on that list, $M_{23}$ and $U_3(4)$
 \cite{HJLPZ2026,ShaskaU34}.
 
+In closely related work, Shaska computes mod-$2$ Hecke eigenclasses in Steinberg homology
+at levels $157$, $223$ and $271$ and uses Scholze's theorem to realize
+$L_3(8)=\mathrm{PSL}_3(\F_8)$ and $L_3(8)^3$ over $\Q$ \cite{ShaskaL38}.
+We use the same passage from modular symbols to Galois representations. Our $U_3(8)$
+computation also uses level $223$, with coefficients twisted by a cubic character.
+
 The groups $U_3(q)=\PSU_3(\F_q)$ considered here have orders $5{,}515{,}776$ at $q=8$
-and $42{,}573{,}600$ at $q=9$. To obtain a unitary Galois image from a torsion Hecke
+and $42{,}573{,}600$ at $q=9$. To obtain a unitary Galois image from a residual Hecke
 eigenclass, we need a relation between the two Hecke eigenvalues at every good prime.
 In characteristic zero, the relation comes from $\pi^\vee\cong\bar\pi$ for a unitary
 cuspidal representation. In the torsion setting we obtain the corresponding relation
@@ -125,8 +131,8 @@ classification \cite{Arthur2013}), there exist:
         outside $\{3, 281\}$, arising from a Hecke eigenclass in
         $H_0(\Gamma_0(281), \St_3 \otimes \F_{81}(\chi_{10}))$.
 \end{enumerate}
-The fields $K_1, K_2, K_3$ are pairwise linearly disjoint over $\Q$, and hence the compositum
-$K_1 K_2 K_3 / \Q$ realizes the direct cube $U_3(9)^3$ as a Galois group over $\Q$.
+The compositum $K_1 K_2 K_3/\Q$ has Galois group $U_3(9)^3$.
+In particular, the three fields are pairwise linearly disjoint over $\Q$.
 \end{theorem}
 
 \begin{theorem}[Realization of $U_3(8)$ over $\Q$]
@@ -189,8 +195,8 @@ auxiliary level and then descend by taking coinvariants.
 Let $\lambda : \T^{\ell N} \to \F_{q^2}$ be a system of Hecke eigenvalues appearing on a
 nonzero simultaneous eigenvector in $H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi))$, with
 $\lambda(T(p,1)) = a_p$ and $\lambda(T(p,p)) = b_p$ for all $p \nmid \ell N$. Assuming
-\cite[Theorem~1.0.3, Theorem~5.4.1, Corollary~5.4.3]{Scholze2015}, there exists a unique
-continuous semisimple Galois representation
+\cite[Theorem~1.0.3, Theorem~5.4.1, Corollary~5.4.3]{Scholze2015}, there exists a
+continuous semisimple Galois representation, unique up to isomorphism,
 \[
   \bar\rho : G_{\Q, \{\ell, N\}} \longrightarrow \GL_3(\overline{\F}_\ell),
 \]
@@ -315,6 +321,7 @@ Finally, choose two distinct auxiliary primes $r_1,r_2\ge 5$ outside $\{\ell,N\}
 The representations $\bar\rho^{(r_1)}$ and $\bar\rho^{(r_2)}$ have identical Frobenius
 characteristic polynomials at all $p \nmid r_1r_2\ell N$. By the Chebotarev density theorem and
 the characteristic-polynomial Brauer--Nesbitt theorem \cite[Theorem~30.16]{CurtisReiner1962}
+\cite[Theorem~2.4.6 and Remark~2.4.7(iii)]{WieseNotes}
 (valid in all characteristics), $\bar\rho^{(r_1)} \cong \bar\rho^{(r_2)}$, so the common
 representation $\bar\rho$ is unramified outside $\{\ell,N\}$ and satisfies
 \eqref{eq:frob_charpoly} at every $p\nmid\ell N$. In our applications we take
@@ -325,10 +332,9 @@ $r_1=5$ and $r_2=7$, using $r=7$ for $p=5$ and $r=5$ for $p=7$.
 \label{rem:dual_norm}
 Two checks are useful when comparing Hecke and Frobenius conventions.
 \begin{enumerate}
-  \item \emph{Eisenstein calibration.} In the comparison with weight-two eigenforms in
-        Section~\ref{sec:computations}, the degree-two Euler polynomial is
-        $X^2-c_pX+p\chi(p)^{-1}$, with $c_p$ the $T_p$ eigenvalue in our convention.
-        The two branches have $(a_p,b_p)=(p^2+c_p,\,pc_p+\chi(p)^{-1})$ and
+  \item \emph{Eisenstein normalization.} Take a degree-two Euler polynomial
+        $X^2-c_pX+p\chi(p)^{-1}$. The two reducible patterns have
+        $(a_p,b_p)=(p^2+c_p,\,pc_p+\chi(p)^{-1})$ and
         $(1+pc_p,\,c_p+p^2\chi(p)^{-1})$. Inserting these pairs into
         \eqref{eq:frob_charpoly} gives $(X-p^2)(X^2-c_pX+p\chi(p)^{-1})$ and
         $(X-1)(X^2-pc_pX+p^3\chi(p)^{-1})$, respectively.
@@ -527,6 +533,9 @@ $r_0 \nmid (\ell - 1) N (N - 1)$, no root of $P_{p_0}(X)$ can equal $\psi(\Frob_
 contradiction.
 \end{proof}
 
+Write $\GU_3(\F_q)=\{A\in\GL_3(\F_{q^2}): A^T A^{(q)}=I_3\}$ for the unitary
+isometry group.
+
 \begin{proposition}[Descent to $\GU_3(\F_q)$ and $\PSU_3(\F_q)$ in arbitrary characteristic]
 \label{prop:unitary_descent}
 Assume $\bar\rho_0$ is absolutely irreducible over $\overline{\F}_\ell$ and satisfies
@@ -609,8 +618,9 @@ Let $G \le U_3(q)$ be a subgroup.
 \end{proposition}
 
 \begin{proof}
-(1) For the maximal subgroups of $\SU_3(q)$ we use Tables~8.5--8.6 of
-\cite{BHRD2013} and take images modulo the center. The classifications for odd and even characteristic
+(1) The geometric subgroups are listed in Table~8.5 of \cite[p.~379]{BHRD2013}. The
+rows of Table~8.6 require $q$ to be prime, so none apply here. We take images
+modulo the center of $\SU_3(q)$. The classifications for odd and even characteristic
 go back to Mitchell \cite{Mitchell1911} and Hartley \cite{Hartley1925}, respectively.
 For $U_3(9)$ the list consists of the
 $\mathcal{C}_1$ parabolic ($3^{2+4}:80$, order $58{,}320$),
@@ -648,16 +658,36 @@ would force a graph on a pair of factors, which has been ruled out. Hence $H=S^3
 By Bykovskii \cite{Bykovskii2003} and Church--Putman \cite[Theorem~B]{ChurchPutman2017},
 $\St_3$ is generated as a $\Z[\SL_3(\Z)]$-module by unimodular frames $[M]$
 ($M \in \SL_3(\Z)$) subject only to the signed permutation relations
-$[Mw] = \varepsilon(w)[M]$ ($w \in W_3^+ = W_3 \cap \SL_3(\Z)$, $|W_3^+| = 24$) and the
-$3$-term additive relation $[M] + [MU] + [MU^2] = 0$, where
+$[Mw] = \varepsilon(w)[M]$ for $w\in W_3^+=W_3\cap\SL_3(\Z)$, where $W_3$ is the
+signed permutation group and $\varepsilon(w)$ is the sign of its underlying permutation.
+The group $W_3^+$ has order $24$. The three-term additive relation is
+$[M] + [MU] + [MU^2] = 0$, where
 $U = \left(\begin{smallmatrix} 0 & -1 & 0 \\ 1 & -1 & 0 \\ 0 & 0 & 1 \end{smallmatrix}\right)$.
 Indeed, the first two columns of $MU$ and $MU^2$ are $(v_2,-v_1-v_2)$ and
 $(-v_1-v_2,v_1)$. The sign and permutation relations turn the additive relation
 into Church--Putman's relation~(R1).
 Right cosets $\Gamma_0(N)\backslash\SL_3(\Z)$ are parametrized by $\mathbb{P}^2(\F_N)$
-($N^2 + N + 1$ points) via the bottom row of $M \bmod N$. Hecke operators \eqref{eq:hecke}
-and $\tilde\tau_N([M]) = [D_N(M^T)^{-1}]$ are evaluated using the exact Ash--Rudolph
-unimodular continued-fraction reduction \cite{AshRudolph1979}.
+via the bottom row of $M\bmod N$. Fix a normalized bottom row for each point.
+A nonnormalized row is converted to the chosen row with the coefficient in
+\eqref{eq:coinv}. The signed permutation relations reduce each orbit to one
+generator, or to zero if its stabilizer imposes inconsistent scalars. For
+each projective point, expand the three-term relation in these orbit generators.
+This includes points whose first term vanishes. Row elimination gives a basis
+of the full relation span. The unit vectors in the nonpivot positions map
+to a basis of its cokernel.
+
+For \eqref{eq:hecke}, use the upper triangular row Hermite forms of lattices
+between $p\Z^3$ and $\Z^3$ of indices $p$ and $p^2$. For each summand the weight is
+$\chi(\alpha_{33})^{-1}$. Both the Hecke operators and $\tilde\tau_N$ use
+Ash--Rudolph reduction \cite{AshRudolph1979}. For a nonsingular frame $M$ with
+absolute determinant $D>1$, take a nonzero column of $\operatorname{adj}(M)$
+modulo $D$ and center its residues to obtain a vector $c$ with $|c_i|<D$.
+Such a column exists because $M^{-1}$ is not integral. Then $v=Mc/D$ is
+integral. The apartment relation expresses $[M]$ as the sum
+of the three symbols obtained by replacing one column by $v$. Each has
+absolute determinant $|c_i|<D$, with determinant-zero terms discarded.
+The implementation can also divide common factors from the cofactor column
+and modulus or make the replacement vector primitive before continuing.
 
 We fix two canonical finite fields:
 \begin{itemize}
@@ -670,44 +700,29 @@ For prime $N$, we choose the smallest primitive root $g_N \bmod N$ and define $\
 on $(\Z/N\Z)^\times$ ($N \in \{181, 281\}$) by $\chi_{10}(g_N) = t^8 \in \F_{81}^\times$,
 and $\chi_3$ on $(\Z/223\Z)^\times$ by $\chi_3(g_{223}) = t^{42} \in \F_{64}^\times$.
 
-\subsection{Dimensions and Eisenstein classes}
-Table~\ref{tab:dims} gives the dimensions of
-$H_0(\Gamma_0(N),\St_3\otimes\F_{q^2}(\chi))$ and upper bounds for the corresponding
-dimensions in characteristic zero. Reduction modulo $r$ can only lower the rank of
-the relation matrix, so its cokernel dimension bounds the characteristic-zero
-dimension from above. We used primes $r\equiv1\pmod{\ord(\chi)}$, namely $101$ and
-$131$ at levels $181$ and $281$, and $103$ and $109$ at level $223$. The primitive
-roots are $g_{181}=2$ and $g_{281}=g_{223}=3$.
+\subsection{Dimensions of the modular-symbol quotients}
+Table~\ref{tab:dims} gives the sizes of the presentations after imposing the
+signed permutation relations, the ranks of the remaining relation matrices,
+and the resulting dimensions of $H_0(\Gamma_0(N),\St_3\otimes\F_{q^2}(\chi))$.
+The primitive roots are $g_{181}=2$ and $g_{281}=g_{223}=3$.
 
 \begin{table}[htbp]
 \centering
-\caption{Dimensions of the modular-symbol spaces.}
+\caption{Relation ranks and dimensions of the modular-symbol quotients.}
 \label{tab:dims}
 \small
-\begin{tabular}{@{}rccrrrrrr@{}}
+\begin{tabular}{@{}rccrrrr@{}}
 \toprule
 $N$ & $\ell$ & $\chi$
   & \shortstack[r]{Projective\\points} & \shortstack[r]{Orbit\\generators}
-  & \shortstack[r]{Dimension\\mod $\ell$} & \shortstack[r]{Char.\ $0$\\upper bound}
-  & Eisenstein & \shortstack[r]{Cuspidal\\torsion} \\
+  & \shortstack[r]{Relation\\rank} & \shortstack[r]{Quotient\\dimension} \\
 \midrule
-$181$ & $3$ & $\chi_{10}$ & $32{,}943$ & $1{,}351$ & $33$ & $29$ & $30+1$ & $2$ \\
-$281$ & $3$ & $\chi_{10}$ & $79{,}243$ & $3{,}266$ & $46$ & $45$ & $45$   & $1$ \\
-$223$ & $2$ & $\chi_3$    & $49{,}953$ & $2{,}166$ & $41$ & $37$ & $37$   & $4$ \\
+$181$ & $3$ & $\chi_{10}$ & $32{,}943$ & $1{,}351$ & $1{,}318$ & $33$ \\
+$281$ & $3$ & $\chi_{10}$ & $79{,}243$ & $3{,}266$ & $3{,}220$ & $46$ \\
+$223$ & $2$ & $\chi_3$    & $49{,}953$ & $2{,}166$ & $2{,}125$ & $41$ \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-At $N=181$, the characteristic-zero bound $29$ agrees with the Eisenstein dimension
-\[
-  2\dim_\C S_2(\Gamma_0(181),\chi_{10})+1 = 2\cdot14+1.
-\]
-The two cuspidal classes there,
-corresponding to $K_1$ and $K_2$, are $3$-torsion. The comparison with
-$M_2(\Gamma_0(N),\chi)$ accounted for the $30+1$ Eisenstein classes at $N=181$ and
-for all $37$ at $N=223$. The class giving $U_3(8)$ is one of the four cuspidal
-classes at $N=223$. Proposition~\ref{prop:bridge} applies regardless of whether a
-given eigenclass lifts to characteristic zero.
 
 \subsection{\texorpdfstring{Proofs of Theorems~\ref{thm:U3_9} and \ref{thm:U3_8}}
   {Proofs of the main theorems}}
@@ -772,8 +787,11 @@ $13$ & $1$      & $t^{15}$ & $t^{57}$ & $3$ & $9$  \\
 \begin{proof}[Proof of Theorem~\ref{thm:U3_9}]
 The joint eigenspace of $T(p_0,1)$ and $T(p_0,p_0)$ has dimension $1$ in each case.
 At $N=181$ we have $d=33$ and $p_0=2$ for $K_1$ and $K_2$. For $K_3$ we have
-$N=281$, $d=46$ and $p_0=7$. Each certificate gives a nonzero dual covector $\varphi$
-and an invertible $(d-1)\times(d-1)$ submatrix of the stacked eigenvalue equations.
+$N=281$, $d=46$ and $p_0=7$. The quotient reconstruction in
+Section~\ref{sec:verification} identifies the supplied coordinates with the
+full quotient. A nonzero primal eigenvector and an invertible
+$(d-1)\times(d-1)$ submatrix of the stacked eigenvalue equations give
+the lower and upper bounds for the eigenspace dimension.
 By Corollary~\ref{cor:unitary},
 $b_p = \chi_{10}(p)^{-1} a_p^9$ for all $p \nmid 3N$. Proposition~\ref{prop:bridge} yields
 $\bar\rho_0 : G_{\Q, \{3, N\}} \to \GL_3(\overline{\F}_3)$ with Frobenius characteristic
@@ -791,7 +809,8 @@ $\Gal(K_1K_2K_3/\Q)\cong U_3(9)^3$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:U3_8}]
 At $N = 223$ ($d = 41$, $p_0 = 3$), the joint eigenspace of $(T(3,1), T(3,3))$ over $\F_{64}$
-has exact dimension $1$ (certified by $\varphi \ne 0$ and $R R^{-1} = I_{40}$), so
+has dimension $1$ by the quotient reconstruction, a nonzero primal eigenvector
+and an invertible $40\times40$ minor, so
 Corollary~\ref{cor:unitary} gives $b_p = \chi_3(p)^{-1} a_p^8$ for all $p \nmid 2\cdot 223$.
 Proposition~\ref{prop:bridge} attaches $\bar\rho : G_{\Q, \{2, 223\}} \to \GL_3(\overline{\F}_2)$.
 Since $19 \nmid 223 \cdot 222$, Proposition~\ref{prop:irred} gives absolute irreducibility.
@@ -804,6 +823,7 @@ $\mathbb{P}\bar\rho(G_{\Q, \{2, 223\}}) = U_3(8)$.
 \end{proof}
 
 \subsection{Verification of the computations}
+\label{sec:verification}
 The JSON files contain the dual covectors on the $W_3^+$-orbit generators, the
 matrices of the involution and Hecke operators, and an inverse for each rank witness
 $R$. They also contain the companion matrices $C_p$ and forms $H_p$ satisfying
@@ -812,29 +832,43 @@ The Python verifier checks the $195{,}082$ three-term relations across the four
 certificates, the signed permutation relations, and the matrix identities without
 solving a linear system. It evaluates the dual Hecke action directly at $p_0$ on the
 listed basis and a sample of orbit generators. At the other primes it checks the
-supplied Hecke matrices and the companion data. Separate computations used alternative
-finite-field polynomials, different coset lifts, and four-term sharbly relations.
+supplied Hecke matrices and the companion data.
+
+The full reconstruction is run with \texttt{python3 scripts/export\_certificates.py --check}.
+It computes the relation span, quotient basis, involution and all recorded Hecke matrices
+and compares the resulting certificates with the supplied files.
+The separate implementation, \texttt{python3 benchmarks/independent.py}, processes
+the relations in coordinates normalized at the last nonzero entry, constructs its
+own basis, and enumerates the Hecke representatives by reduced echelon row lattices.
+It verifies that the listed symbols give an invertible change of basis $S$ and
+checks $T_{\mathrm{ind}}S=ST_{\mathrm{JSON}}$ for both operators at every recorded prime.
+It also computes the joint eigenspace dimension at $p_0$ and again with all
+recorded operators, obtaining dimension one in each of the four cases.
 
 The Lean~4 package checks the modular-symbol relations, the dual evaluations at
 $p_0$ on the listed basis, the rank witnesses, and the companion matrix orders and
 forms at the $16$ pairs of primes and classes in Tables~\ref{tab:u39} and
-\ref{tab:u38}. Its rank tests and checks away from $p_0$ use matrices generated
-from the JSON certificates. The \texttt{--check} mode of
-\texttt{scripts/export\_certificates.py} reconstructs the quotient basis and the
-Hecke matrices at all recorded primes by modular-symbol reduction and compares
-them with the JSON files. It also reconstructs the involution matrix.
-Lean proves the matrix identities underlying the involution and
-the abstract semilinear argument of Corollary~\ref{cor:unitary}. The finite checks
+\ref{tab:u38}. The rank tests use the supplied matrices on the listed basis.
+The identification with the full quotient and the provenance of the matrices
+are checked by the reconstructions above. Lean proves the matrix identities
+underlying the involution and the abstract semilinear argument of
+Corollary~\ref{cor:unitary}. The finite checks
 use \texttt{native\_decide}, whose dependence on native evaluation is recorded by
 \texttt{\#print axioms}. The attachment of Galois representations and the group
 classification are used in the written proof. The SageMath and Magma scripts
 check supplied matrices and polynomials.
 
-Further computations for $p\le43$ in the $U_3(9)$ case and $p\le47$ in the $U_3(8)$ case gave
-$b_p=\chi(p)^{-1}a_p^q$ at every good prime in those ranges. The respective counts
-of Singer elements in the three $U_3(9)$ classes were $6/13$, $6/13$ and $5/13$,
-compared with the density $24/73$. For $U_3(8)$ the count was $4/14$, compared with
-$6/19$.
+The same reconstruction reproduces $19$ published characteristic-zero dimensions
+and $15$ selected finite-characteristic eigensystems at seven levels
+\cite{vanGeemen1997,AshDoudPollack2002,AshPollackSoares2004,DeWittDoud2009}.
+At level $53$, reducing the conjugate pair $-2\pm\sqrt{-11}$ at $p=2$
+gives the ordered pairs $(0,2)$ and $(2,0)$ in characteristic $3$.
+Two additional boundary tests in characteristics $2$ and $3$, with characters
+of orders $3$ and $5$, distinguish $\chi$ from $\chi^{-1}$ and the two Hecke
+operators from each other. At level $7$ and $p=3$, for instance, the expected
+pair is $(\chi(3)^{-1},1)$ in characteristic $2$.
+Run \texttt{python3 scripts/benchmark\_published.py}.
+The reference values, conventions and output tables are in \texttt{benchmarks/}.
 
 %% =============================================================================
 \section{Automorphic input and further questions}
@@ -852,11 +886,13 @@ the twisted lemma in sufficiently large residue characteristic and explains why
 this range suffices for global stabilization. Theorems~\ref{thm:U3_9} and
 \ref{thm:U3_8} are stated with the automorphic input explicit.
 
-A regular algebraic cuspidal lift to characteristic zero would give another route
-to the Galois representation via Harris--Lan--Taylor--Thorne
-\cite[Theorem~A]{HLTT2016}. Our preliminary search in trivial weight at prime levels
-$N\le331$ and small composite levels, and in adjoint weight at levels $N\le53$,
-found only Eisenstein cohomology. Higher weights and levels remain candidates.
+A regular algebraic cuspidal lift of one of these eigensystems would give
+another route to the Galois representation via Harris--Lan--Taylor--Thorne
+\cite[Theorem~A]{HLTT2016}. Cuspidal cohomology with trivial coefficients in
+characteristic zero is already known at prime levels $53$, $61$, $79$, $89$
+and $223$ \cite[Remark~3.1]{vanGeemen1997}. The lifting question here concerns
+the particular residual eigensystems with nebentypus in Tables~\ref{tab:u39}
+and \ref{tab:u38}.
 
 The natural four-dimensional representation of the Suzuki group $\Sz(32)$ lies
 in $\Sp_4(\F_{32})$ \cite{Suzuki1962}. This suggests looking at mod-$2$ cohomology of congruence
@@ -870,6 +906,18 @@ group has an analogue on the corresponding Hecke modules.
 J.~Arthur, \emph{The Endoscopic Classification of Representations: Orthogonal and Symplectic Groups},
 AMS Colloq.\ Publ., vol.~61, Amer.\ Math.\ Soc., Providence, RI, 2013.
 \doi{10.1090/coll/061}.
+
+\bibitem{AshDoudPollack2002}
+A.~Ash, D.~Doud, and D.~Pollack,
+\emph{Galois representations with conjectural connections to arithmetic cohomology},
+Duke Math.\ J.\ \textbf{112} (2002), 521--579.
+\href{https://dpollack.web.wesleyan.edu/papers/ADP.pdf}{Article PDF}.
+
+\bibitem{AshPollackSoares2004}
+A.~Ash, D.~Pollack, and D.~Soares,
+\emph{$\mathrm{SL}_3(\F_2)$-extensions of $\Q$ and arithmetic cohomology modulo $2$},
+Experiment.\ Math.\ \textbf{13} (2004).
+\doi{10.1080/10586458.2004.10504542}.
 
 \bibitem{AshRudolph1979}
 A.~Ash and L.~Rudolph, \emph{The modular symbol and continued fractions in higher dimensions},
@@ -912,6 +960,12 @@ Geom.\ Topol.\ \textbf{21} (2017), 999--1032.
 C.~W.~Curtis and I.~Reiner, \emph{Representation Theory of Finite Groups and Associative Algebras},
 Pure and Applied Mathematics, Vol.~XI, Interscience Publishers, New York, 1962.
 
+\bibitem{DeWittDoud2009}
+M.~De Witt and D.~Doud,
+\emph{Finding Galois representations corresponding to certain Hecke eigenclasses},
+Int.\ J.\ Number Theory \textbf{5} (2009).
+\href{https://arxiv.org/abs/1410.8380}{arXiv:1410.8380}.
+
 \bibitem{HalleckDube2026}
 C.~Halleck-Dub\'e, \emph{The weighted fundamental lemma for non-split groups},
 \href{https://arxiv.org/abs/2611.26750v1}{arXiv:2611.26750v1}, 2026.
@@ -953,10 +1007,25 @@ Ann.\ of Math.\ (2) \textbf{182} (2015), 945--1066.
 T.~Shaska, \emph{The unitary group $U_3(4)$ as a Galois group over $\Q$},
 \href{https://arxiv.org/abs/2611.20383}{arXiv:2611.20383}, 2026.
 
+\bibitem{ShaskaL38}
+T.~Shaska, \emph{Realization of $L_3(8)$ as a Galois group over $\Q$},
+I-AIMS preprint 2026.0046, 24 November 2026.
+\doi{10.5281/zenodo.24498549}.
+
 \bibitem{Suzuki1962}
 M.~Suzuki, \emph{On a class of doubly transitive groups},
 Ann.\ of Math.\ (2) \textbf{75} (1962), 105--145.
 \doi{10.2307/1970423}.
+
+\bibitem{vanGeemen1997}
+B.~van Geemen, W.~van der Kallen, J.~Top, and A.~Verberkmoes,
+\emph{Hecke eigenforms in the cohomology of congruence subgroups of $\SL_3(\Z)$},
+Experiment.\ Math.\ \textbf{6} (1997), 163--174.
+\href{https://www.math.rug.nl/~top/vGvdKTV.pdf}{Article PDF}.
+
+\bibitem{WieseNotes}
+G.~Wiese, \emph{Galois Representations}, lecture notes.
+\href{https://math.uni.lu/~wiese/notes/GalRep.pdf}{Online notes}.
 
 \bibitem{Zywina2025}
 D.~Zywina, \emph{Inverse Galois problem for small simple groups},

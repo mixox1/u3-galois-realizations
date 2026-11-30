@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconstruct and test the four target eigenclasses without the exporter."""
+"""Reconstruct the full quotients and verify all four Hecke certificates."""
 
 import argparse
 import json
@@ -109,6 +109,24 @@ class Coinvariants:
             else:
                 del row[i]
 
+    def add_scaled(self, target, vector, scale):
+        for i, x in vector.items():
+            self.accumulate(target, i, self.mul[scale][x])
+
+    def certificate_basis(self, points):
+        columns = []
+        pivots = {}
+        for point in points:
+            i, scale = self.symbol(point)
+            column = {}
+            if scale:
+                self.add_scaled(column, self.coordinates[i], scale)
+            self.insert(pivots, column.copy())
+            columns.append(column)
+        if len(columns) != len(self.basis) or len(pivots) != len(self.basis):
+            raise ValueError("The listed coset symbols do not form a quotient basis")
+        return columns
+
     def insert(self, pivots, row):
         while row:
             i = max(row)
@@ -135,6 +153,23 @@ class Coinvariants:
                         for k, value in self.coordinates[j].items():
                             self.accumulate(result, k, self.mul[value][scale])
             yield result
+
+    def check_hecke_coordinates(self, columns, basis_change, recorded, encode):
+        # S sends the listed basis to the independently reconstructed basis.
+        # Verify T_ind S = S T_JSON on every column.
+        dim = len(self.basis)
+        if len(recorded) != dim or any(len(row) != dim for row in recorded):
+            raise ValueError("Recorded Hecke matrix has the wrong dimensions")
+        operator = dict(zip(self.basis, columns, strict=True))
+        for new_coordinates, old_image in zip(basis_change, zip(*recorded), strict=True):
+            left, right = {}, {}
+            for i, entry in new_coordinates.items():
+                self.add_scaled(left, operator[i], entry)
+            for vector, entry in zip(basis_change, old_image, strict=True):
+                if entry:
+                    self.add_scaled(right, vector, encode[entry])
+            if left != right:
+                raise ValueError("Recorded Hecke matrix disagrees after the change of basis")
 
     def eigen_equations(self, columns, value):
         equations = {i: {i: self.neg[value]} if value else {} for i in self.basis}
@@ -221,27 +256,37 @@ def verify_level(documents):
             raise ValueError(f"{path.stem}: unexpected field or character")
     space = Coinvariants(level, chi, field)
     dimension = len(space.basis)
-    print(f"N={level}: independently reconstructed quotient dimension {dimension}", flush=True)
+    points, generators, rank = len(space.orbits), len(space.generators), len(space.rows)
+    print(f"N={level}: {points} points, {generators} generators, relation rank {rank}, "
+          f"quotient dimension {dimension}", flush=True)
     checks = {}
+    basis_changes = {}
     for path, cert in documents:
-        if cert["space"]["dim"] != dimension:
-            raise ValueError(f"{path.stem}: expected dimension {cert['space']['dim']}, found {dimension}")
+        recorded = cert["space"]
+        if (recorded["num_cosets"], recorded["num_gens"], recorded["dim"]) != (points, generators, dimension):
+            raise ValueError(f"{path.stem}: quotient reconstruction disagrees with the recorded sizes")
+        basis_changes[path.stem] = space.certificate_basis(recorded["basis_cosets"])
         checks[path.stem] = ({}, {})
     for p in primes:
-        for exponent, key in ((1, "a_p"), (2, "b_p")):
+        for exponent, key, matrix_key in ((1, "a_p", "Tp1_matrix"), (2, "b_p", "Tpp_matrix")):
             columns = list(space.hecke_columns(p, exponent))
             for path, cert in documents:
                 label = path.stem
                 data = cert["eigenclass"]
                 if str(p) not in data["hecke"]:
                     continue
-                value = encode[data["hecke"][str(p)][key]]
+                record = data["hecke"][str(p)]
+                try:
+                    space.check_hecke_coordinates(columns, basis_changes[label], record[matrix_key], encode)
+                except ValueError as error:
+                    raise ValueError(f"{label}, p={p}, {matrix_key}: {error}") from error
+                value = encode[record[key]]
                 first_prime, all_primes = checks[label]
                 for row in space.eigen_equations(columns, value):
                     if data["singer_prime"] == p:
                         space.insert(first_prime, row.copy())
                     space.insert(all_primes, row)
-        print(f"  rebuilt T({p},1) and T({p},{p})", flush=True)
+        print(f"  rebuilt T({p},1) and T({p},{p}) and matched both matrices", flush=True)
 
     for path, _ in documents:
         label = path.stem

@@ -61,7 +61,11 @@ python3 scripts/export_certificates.py --check
 
 This reconstructs the quotient using the three-term relations on all projective points, including points whose signed orbits vanish. It computes the quotient basis, the involution and both Hecke matrices at every recorded prime, then compares each reconstructed certificate with its checked-in JSON. It exits with an error on a mismatch and leaves the existing files intact. The reconstruction takes several minutes.
 
-This check covers the data in the four certificates. The characteristic-zero comparisons and extended statistics in the manuscript are separate computations.
+For a second verification of the full quotient and the matrix coordinates, run
+`python3 benchmarks/independent.py`. It prints the relation ranks and checks the
+listed basis, all recorded Hecke matrices and the joint eigenspaces. Use
+`--level 281` to run just that level. The [benchmark guide](benchmarks/README.md)
+gives the separate published comparisons.
 
 ## Checking the supplied certificates
 

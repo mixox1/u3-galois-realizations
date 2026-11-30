@@ -55,10 +55,10 @@ python3 benchmarks/independent.py
 python3 benchmarks/independent.py --level 223
 ```
 
-This standalone Python implementation reconstructs the quotient and the two Hecke operators at every recorded prime for the four target eigenclasses. It uses the same mathematical presentation with projective points normalized at the last nonzero coordinate, the additive Church–Putman relation in its two-summand form, row lattices enumerated by reduced echelon form, and a different choice of reducing vectors. It then computes the joint eigenspace dimension for the recorded eigenvalues, both at the distinguished prime and with all recorded operators. The JSON supplies the field and character parameters and the values to check. No certificate matrices, basis, rank witnesses or eigenvectors are used.
+This standalone Python implementation reconstructs the full quotient and the two Hecke operators at every recorded prime. It uses projective points normalized at the last nonzero coordinate, the additive Church–Putman relation in its two-summand form, row lattices enumerated by reduced echelon form, and a different choice of reducing vectors. After constructing its own basis it converts each listed coset symbol to that basis and checks that the change of basis `S` is invertible. It then checks `T_ind S = S T_JSON` entry by entry for both operators. It computes the joint eigenspace dimension at the distinguished prime and with all recorded operators by row elimination. The script reads the JSON field and character parameters before reconstruction and uses the listed matrices, basis and eigenvalues as comparison targets.
 
-| Level | Classes | Quotient dim. | Primes checked | Joint eigenspace dim. per class |
-| ---: | ---: | ---: | --- | ---: |
-| 181 | 2 | 33 | 2, 11, 13, 23 | 1 |
-| 223 | 1 | 41 | 3, 5, 13 | 1 |
-| 281 | 1 | 46 | 2, 7, 11, 13, 37 | 1 |
+| Level | Classes | Orbit generators | Relation rank | Quotient dim. | Primes checked | Joint eigenspace dim. per class |
+| ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| 181 | 2 | 1351 | 1318 | 33 | 2, 11, 13, 23 | 1 |
+| 223 | 1 | 2166 | 2125 | 41 | 3, 5, 13 | 1 |
+| 281 | 1 | 3266 | 3220 | 46 | 2, 7, 11, 13, 37 | 1 |
