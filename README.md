@@ -97,7 +97,9 @@ cd lean4
 lake build
 ```
 
-The Lean package checks finite certificates and proves abstract matrix and semilinear identities. The finite checks use `native_decide`, and the build prints the resulting dependencies via `#print axioms`. The global identity for the actual Hecke operators, the attachment of Galois representations and the use of subgroup classifications are part of the written proof.
+The Lean package proves Theorem 3.1 on the Steinberg module realized as the finite one-cycles of the rank-two rational building. It proves the apartment formula and the signed permutation and three-term relations, constructs the two finite double coset representative lists, and descends the weighted Hecke sums and the semilinear involution to the twisted coinvariants. `U3Galois.GlobalHecke.global_semilinear_hecke_intertwining` proves the identity at every good index. `U3Galois.GlobalHecke.eigenvalue_symmetry` uses it in Corollary 3.2 with the commutativity and eigenspace hypotheses of that corollary. The build prints axiom dependencies for these theorems.
+
+Finite certificate checks use `native_decide`. The geometric proof of Theorem 3.1 uses core Lean proofs. The identification with the computational Bykovskii presentation, the attachment of Galois representations and the subgroup classifications use the results cited in the manuscript.
 
 At level $223$, `U3Galois.Level223.full_dual_coordinates` proves that any assignment to the 41 listed basis symbols extends uniquely to a solution of the full finite Bykovskii presentation over $\mathbb{F}_{64}$. `U3Galois.Level223.hecke_at_three` evaluates the Ash–Rudolph reductions on the resulting coordinate covectors and recovers every entry of the two recorded matrices at $p=3$. The identification of the finite presentation with Steinberg coinvariants and the interpretation of the reductions as Hecke actions use the results cited in the manuscript.
 

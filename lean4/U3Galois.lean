@@ -6,3 +6,5 @@ import U3Galois.DualCertificates
 import U3Galois.BykovskiiCerts
 import U3Galois.VerifiedCertificates
 import U3Galois.Level223
+import U3Galois.RationalTau
+import U3Galois.GlobalHecke

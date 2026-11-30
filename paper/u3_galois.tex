@@ -442,8 +442,12 @@ $\tilde\tau_N^2 = \id$.
   \beta(\alpha) := p\,\tau_N(\alpha) = D_N\,\cof(\alpha)\,D_N^{-1} \in M_3(\Z).
 \]
 The map preserves right-coset equivalence because $\tau_N$ preserves $\Gamma_0(N)$.
-It sends $\diag(1,1,p)$ to $\diag(p,p,1)$ and is its own inverse, so it exchanges the
-two coset spaces in \eqref{eq:hecke}. Expanding $\det(\alpha) = p$ along the bottom row
+It sends $\diag(1,1,p)$ to $\diag(p,p,1)$. If
+$\beta=\gamma_1\diag(p,p,1)\gamma_2$ with $\gamma_1,\gamma_2\in\Gamma_0(N)$, then
+$\tau_N(\gamma_1)\diag(1,1,p)\tau_N(\gamma_2)$ maps to $\beta$.
+Cancelling $p$ and applying $\tau_N$ shows that the map reflects coset equivalence.
+This gives a bijection of the two coset spaces in \eqref{eq:hecke}.
+Expanding $\det(\alpha) = p$ along the bottom row
 $(0, 0, \alpha_{3,3}) \pmod N$ gives
 \[
   p = \det(\alpha) \equiv \alpha_{3,3}\,\cof(\alpha)_{3,3} = \alpha_{3,3}\,\beta(\alpha)_{3,3} \pmod N,
@@ -853,12 +857,18 @@ At level $223$, Lean verifies that any assignment to the $41$ basis symbols
 extends uniquely to the full dual of the finite Bykovskii presentation. It
 uses these coordinate covectors to recompute every entry of $T(3,1)$ and
 $T(3,3)$ by Ash--Rudolph reduction. The reconstructions above verify the other
-quotient dimensions and matrix data. Lean proves the matrix identities
-underlying the involution and the abstract semilinear argument of
-Corollary~\ref{cor:unitary}. The finite checks
-use \texttt{native\_decide}, whose dependence on native evaluation is recorded by
-\texttt{\#print axioms}. The attachment of Galois representations and the group
-classification are used in the written proof. The SageMath and Magma scripts
+quotient dimensions and matrix data.
+
+Lean also proves Theorem~\ref{thm:tau} on the finite one-cycles of the rational
+building. It formalizes the apartment formula and the column relations, constructs
+finite representatives for the Hecke double cosets, and proves the global
+identity on twisted Steinberg coinvariants. This identity supplies the
+intertwining premise in the Lean version of Corollary~\ref{cor:unitary}.
+The geometric proof uses core Lean, and the finite certificate checks use
+\texttt{native\_decide}. The output of \texttt{\#print axioms} records their
+respective dependencies. The identification with the computational Bykovskii
+presentation, the attachment of Galois representations, and the group
+classification use the results cited above. The SageMath and Magma scripts
 check supplied matrices and polynomials.
 
 The same reconstruction reproduces $19$ published characteristic-zero dimensions
