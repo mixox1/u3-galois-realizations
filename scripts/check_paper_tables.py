@@ -358,35 +358,242 @@ def check_table3_u38(tex: str, certs: dict[str, dict]) -> int:
     return checks
 
 
-def check_pdf_sync() -> tuple[bool, int]:
-    """If pdftotext and paper/u3_galois.pdf exist, check key rendered tokens appear in PDF."""
+def _parse_pdf_power(tok: str, field_size: int) -> int | None:
+    """Parse PDF token like '0', '1', 't', 't6', 't72' to exponent k."""
+    s = tok.strip()
+    if s == "0":
+        return None
+    if s == "1":
+        return 0
+    if s == "t":
+        return 1
+    m = re.fullmatch(r"t(\d+)", s)
+    if not m:
+        raise ValueError(f"Cannot parse PDF field element token: {tok!r}")
+    exp = int(m.group(1))
+    order = field_size - 1
+    if not (0 <= exp < order):
+        raise ValueError(f"PDF exponent {exp} out of range [0, {order - 1}] in {tok!r}")
+    return exp
+
+
+def _merge_pdf_superscript_lines(lines: list[str]) -> list[str]:
+    """
+    In `pdftotext -layout`, the first row below \\midrule often has superscript
+    exponents (e.g. '72 6 46') emitted on the line immediately above bare 't'
+    tokens. Merge any digits-only superscript line into the following row line.
+    """
+    merged: list[str] = []
+    i = 0
+    while i < len(lines):
+        cur = lines[i]
+        m_sup = re.fullmatch(r"\s*(\d+(?:\s+\d+)*)\s*", cur)
+        if m_sup and i + 1 < len(lines):
+            sups = m_sup.group(1).split()
+            nxt = lines[i + 1]
+            # Replace bare 't' tokens in nxt left-to-right with t<sup_k>
+            bare_t_matches = list(re.finditer(r"(?<=\s)t(?=\s|$)", nxt))
+            if len(bare_t_matches) == len(sups):
+                rebuilt = []
+                last = 0
+                for mt, sup in zip(bare_t_matches, sups):
+                    rebuilt.append(nxt[last:mt.end()])
+                    rebuilt.append(sup)
+                    last = mt.end()
+                rebuilt.append(nxt[last:])
+                merged.append("".join(rebuilt))
+                i += 2
+                continue
+        merged.append(cur)
+        i += 1
+    return merged
+
+
+def verify_pdf_tables(layout_txt: str, certs: dict[str, dict]) -> int:
+    """
+    Parse EVERY row of Tables 1, 2, and 3 (plus §5.3 involution eigenvalues and
+    Table 2 footnote) from `pdftotext -layout` output and verify every cell
+    against the four JSON certificates.
+    """
+    checks = 0
+
+    # --- Table 1 in PDF ---
+    m_t1 = re.search(r"Table 1\.(.*?)Table 2\.", layout_txt, re.DOTALL)
+    assert m_t1, "Could not locate Table 1 block in compiled PDF"
+    t1_lines = _merge_pdf_superscript_lines(m_t1.group(1).splitlines())
+    t1_rows = []
+    for ln in t1_lines:
+        m = re.match(
+            r"^\s*(\d+)\s+(\d+)\s+χ(\d+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+(\d+)\s*$",
+            ln,
+        )
+        if m:
+            t1_rows.append(tuple(int(g.replace(",", "")) for g in m.groups()))
+    assert len(t1_rows) == 3, f"PDF Table 1: expected 3 rows, found {len(t1_rows)}"
+    expected_t1 = {181: certs["K1"], 281: certs["K3"], 223: certs["U38"]}
+    seen_t1 = set()
+    for N, ell, chi_ord, proj_pts, orbit_gens, rel_rank, quot_dim in t1_rows:
+        assert N in expected_t1, f"PDF Table 1: unexpected level N={N}"
+        seen_t1.add(N)
+        c = expected_t1[N]
+        sp = c["space"]
+        assert ell == c["field"]["char_ell"], f"PDF Table 1 N={N}: ell mismatch"
+        assert chi_ord == c["char_order"], f"PDF Table 1 N={N}: chi order mismatch"
+        assert proj_pts == sp["num_cosets"], f"PDF Table 1 N={N}: proj_pts mismatch"
+        assert orbit_gens == sp["num_gens"], f"PDF Table 1 N={N}: orbit_gens mismatch"
+        assert quot_dim == sp["dim"], f"PDF Table 1 N={N}: dim mismatch"
+        assert rel_rank == sp["num_gens"] - sp["dim"], f"PDF Table 1 N={N}: rank mismatch"
+        checks += 7
+    assert seen_t1 == {181, 281, 223}, f"PDF Table 1 missing levels: {seen_t1}"
+
+    # --- Table 2 in PDF ---
+    m_t2 = re.search(r"Table 2\.(.*?)Table 3\.", layout_txt, re.DOTALL)
+    assert m_t2, "Could not locate Table 2 block in compiled PDF"
+    t2_block = m_t2.group(1)
+    # Stop before footnote starting with '∗' / '*'
+    t2_body = re.split(r"^\s*[∗*]\s*", t2_block, maxsplit=1, flags=re.MULTILINE)[0]
+    t2_lines = _merge_pdf_superscript_lines(t2_body.splitlines())
+    t2_re = re.compile(
+        r"^\s*(?:(K[123])\s*\(\s*N\s*=\s*(\d+)\s*\)\s+)?"
+        r"(\d+)\s+(0|1|t\d*)\s+(0|1|t\d*)\s+(0|1|t\d*)\s+(\d+)\s+(\d+)[∗*]?\s*$"
+    )
+    t2_rows = []
+    cur_cls: str | None = None
+    seen_t2: dict[str, set[int]] = {"K1": set(), "K2": set(), "K3": set()}
+    for ln in t2_lines:
+        m = t2_re.match(ln)
+        if not m:
+            continue
+        cls_tok, n_tok, p_tok, chi_tok, a_tok, b_tok, nr_tok, ord_tok = m.groups()
+        if cls_tok is not None:
+            cur_cls = cls_tok
+            assert int(n_tok) == certs[cur_cls]["level_N"], (
+                f"PDF Table 2: {cur_cls} level {n_tok} != {certs[cur_cls]['level_N']}"
+            )
+            checks += 1
+        assert cur_cls is not None, "PDF Table 2 row appeared before class label"
+        p = int(p_tok)
+        c = certs[cur_cls]
+        assert str(p) in c["eigenclass"]["hecke"], f"PDF Table 2: {cur_cls} p={p} missing in JSON"
+        seen_t2[cur_cls].add(p)
+        hd = c["eigenclass"]["hecke"][str(p)]
+        assert _parse_pdf_power(chi_tok, 81) == code_to_exp(81, hd["chi_p_inv"]), (
+            f"PDF Table 2 {cur_cls} p={p}: chi^-1 mismatch ({chi_tok})"
+        )
+        assert _parse_pdf_power(a_tok, 81) == code_to_exp(81, hd["a_p"]), (
+            f"PDF Table 2 {cur_cls} p={p}: a_p mismatch ({a_tok})"
+        )
+        assert _parse_pdf_power(b_tok, 81) == code_to_exp(81, hd["b_p"]), (
+            f"PDF Table 2 {cur_cls} p={p}: b_p mismatch ({b_tok})"
+        )
+        assert int(nr_tok) == len(hd["roots_in_F"]), (
+            f"PDF Table 2 {cur_cls} p={p}: roots count mismatch ({nr_tok})"
+        )
+        assert int(ord_tok) == hd["proj_order"], (
+            f"PDF Table 2 {cur_cls} p={p}: proj_order {ord_tok} != {hd['proj_order']}"
+        )
+        t2_rows.append((cur_cls, p))
+        checks += 5
+    assert len(t2_rows) == 13, f"PDF Table 2: expected 13 rows, found {len(t2_rows)}"
+    for k in ("K1", "K2", "K3"):
+        json_primes = {int(p) for p in certs[k]["eigenclass"]["hecke"].keys()}
+        assert seen_t2[k] == json_primes, f"PDF Table 2 {k}: primes mismatch"
+        checks += 1
+
+    # --- Table 3 in PDF ---
+    m_t3 = re.search(r"Table 3\.(.*)", layout_txt, re.DOTALL)
+    assert m_t3, "Could not locate Table 3 block in compiled PDF"
+    # Take first 25 lines after Table 3 caption (well past the 3 data rows, before prose)
+    t3_lines = _merge_pdf_superscript_lines(m_t3.group(1).splitlines()[:25])
+    t3_re = re.compile(
+        r"^\s*(\d+)\s+(0|1|t\d*)\s+(0|1|t\d*)\s+(0|1|t\d*)\s+(\d+)\s+(\d+)\s*$"
+    )
+    t3_rows = []
+    seen_t3: set[int] = set()
+    c_u38 = certs["U38"]
+    for ln in t3_lines:
+        m = t3_re.match(ln)
+        if not m:
+            continue
+        p_tok, chi_tok, a_tok, b_tok, nr_tok, ord_tok = m.groups()
+        p = int(p_tok)
+        assert str(p) in c_u38["eigenclass"]["hecke"], f"PDF Table 3: p={p} missing in JSON"
+        seen_t3.add(p)
+        hd = c_u38["eigenclass"]["hecke"][str(p)]
+        assert _parse_pdf_power(chi_tok, 64) == code_to_exp(64, hd["chi_p_inv"]), (
+            f"PDF Table 3 p={p}: chi^-1 mismatch ({chi_tok})"
+        )
+        assert _parse_pdf_power(a_tok, 64) == code_to_exp(64, hd["a_p"]), (
+            f"PDF Table 3 p={p}: a_p mismatch ({a_tok})"
+        )
+        assert _parse_pdf_power(b_tok, 64) == code_to_exp(64, hd["b_p"]), (
+            f"PDF Table 3 p={p}: b_p mismatch ({b_tok})"
+        )
+        assert int(nr_tok) == len(hd["roots_in_F"]), (
+            f"PDF Table 3 p={p}: roots count mismatch ({nr_tok})"
+        )
+        assert int(ord_tok) == hd["proj_order"], (
+            f"PDF Table 3 p={p}: proj_order {ord_tok} != {hd['proj_order']}"
+        )
+        t3_rows.append(p)
+        checks += 5
+    assert len(t3_rows) == 3, f"PDF Table 3: expected 3 rows, found {len(t3_rows)}"
+    assert seen_t3 == {int(p) for p in c_u38["eigenclass"]["hecke"].keys()}, "PDF Table 3 primes mismatch"
+    checks += 1
+
+    # --- PDF prose checks (§5.3 involution eigenvalues, footnote, §2 & §3 sync) ---
+    flat = re.sub(r"\s+", " ", layout_txt)
+    e_k1 = code_to_exp(81, certs["K1"]["eigenclass"]["primal_tau_lambda"])
+    e_k2 = code_to_exp(81, certs["K2"]["eigenclass"]["primal_tau_lambda"])
+    e_k3 = code_to_exp(81, certs["K3"]["eigenclass"]["primal_tau_lambda"])
+    e_u38 = code_to_exp(64, certs["U38"]["eigenclass"]["primal_tau_lambda"])
+    assert f"t{e_k1} , t{e_k2} and t{e_k3}" in flat, "PDF §5.3 K1/K2/K3 tau eigenvalues missing"
+    assert f"involution eigenvalue is t{e_u38}" in flat, "PDF §5.3 level-223 tau eigenvalue missing"
+    r_exps = sorted(code_to_exp(81, r) for r in certs["K3"]["eigenclass"]["hecke"]["11"]["roots_in_F"])
+    assert f"roots are t{r_exps[0]} (double) and t{r_exps[1]} (simple)" in flat, "PDF Table 2 footnote missing"
+    assert "preserve this global orientation across all" in flat, "PDF §2 orientation sentence missing"
+    assert "Under the adelic identification" in flat, "PDF Cor. 3.2 adelic commutativity sentence missing"
+    checks += 5
+    return checks
+
+
+def check_pdf_sync(certs: dict[str, dict]) -> tuple[bool, int, str | None]:
+    """If pdftotext and paper/u3_galois.pdf exist, verify every cell of Tables 1-3 in PDF."""
     if not PDF_PATH.exists():
-        return (False, 0)
+        return (False, 0, None)
     pdftotext = shutil.which("pdftotext")
     if not pdftotext:
-        return (False, 0)
+        return (False, 0, None)
     proc = subprocess.run(
-        [pdftotext, str(PDF_PATH), "-"],
+        [pdftotext, "-layout", str(PDF_PATH), "-"],
         check=True,
         capture_output=True,
         text=True,
     )
-    txt = re.sub(r"\s+", " ", proc.stdout)
-    # Key markers from Tables 1, 2, 3 and our protective Section 2 & 3 clarifications
-    markers = [
-        "32,943", "1,351", "1,318",
-        "79,243", "3,266", "3,220",
-        "49,953", "2,166", "2,125",
-        "Table 1", "Table 2", "Table 3",
-        "preserve this global orientation across all",
-        "Under the adelic identification",
+    layout_txt = proc.stdout
+    n_checks = verify_pdf_tables(layout_txt, certs)
+    return (True, n_checks, layout_txt)
+
+
+def run_pdf_mutation_self_test(layout_txt: str, certs: dict[str, dict]) -> None:
+    """Negative tests: mutating any single entry in Table 1, 2, or 3 MUST fail verification."""
+    mutations = [
+        ("Table 2 row 1 order 73 -> 74", lambda s: s.replace("0                  73", "0                  74", 1)),
+        ("Table 3 p=5 order 21 -> 22", lambda s: s.replace("3                 21", "3                 22", 1)),
+        ("Table 1 N=181 dim 33 -> 34", lambda s: s.replace("1,318              33", "1,318              34", 1)),
     ]
-    for marker in markers:
-        assert marker in txt, f"Expected text {marker!r} missing from compiled {PDF_PATH}"
-    return (True, len(markers))
+    for label, mutate in mutations:
+        mutated = mutate(layout_txt)
+        assert mutated != layout_txt, f"Self-test mutation had no effect: {label}"
+        try:
+            verify_pdf_tables(mutated, certs)
+        except AssertionError:
+            continue
+        raise RuntimeError(f"Self-test FAILED: mutated PDF ({label}) was not rejected!")
 
 
 def main() -> int:
+    self_test = "--self-test" in sys.argv[1:]
     tex = TEX_PATH.read_text(encoding="utf-8")
     certs = {
         "K1": load_cert("u3_9_N181_class1.json"),
@@ -407,11 +614,18 @@ def main() -> int:
     c3 = check_table3_u38(tex, certs)
     print(f"[PASS] Table 3 (tab:u38, 3 rows): {c3} assertions matched JSON & unitary symmetry.")
 
-    pdf_checked, c_pdf = check_pdf_sync()
+    pdf_checked, c_pdf, layout_txt = check_pdf_sync(certs)
     if pdf_checked:
-        print(f"[PASS] Compiled PDF ({PDF_PATH.name}) text sync: {c_pdf} markers verified via pdftotext.")
+        print(
+            f"[PASS] Compiled PDF ({PDF_PATH.name}) full table sync: "
+            f"{c_pdf} cell/prose assertions verified across all 19 rows via pdftotext -layout."
+        )
+        if self_test:
+            assert layout_txt is not None
+            run_pdf_mutation_self_test(layout_txt, certs)
+            print("[PASS] PDF negative mutation self-test (3 controlled table mutations rejected).")
     else:
-        print("[SKIP] PDF text sync check (pdftotext or PDF not present).")
+        print("[SKIP] PDF table sync check (pdftotext or PDF not present).")
 
     total = c1 + c_tau + c2 + c3 + c_pdf
     print(f"\nALL PAPER-TO-CERTIFICATE CHECKS PASSED ({total} assertions).")

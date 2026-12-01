@@ -1,6 +1,6 @@
 # Referee & Specialist Quickstart (5-Minute Audit)
 
-This guide is designed so a specialist can verify the mathematical and computational claims in **under 5 minutes** without reading the full Lean codebase (~10,500 lines) or re-running multi-minute linear algebra first.
+This guide is designed so a specialist can **run the fast certificate and benchmark checks and inspect the proof and Lean 4 formalization boundaries in under 5 minutes** without reading the full Lean codebase (~10,500 lines) or re-running multi-minute linear algebra first. *(Full refereeing of the adelic transfer, normalizations, unitary descent, and external automorphic inputs naturally takes longer and is pointed to in Step 4.)*
 
 ---
 
@@ -8,12 +8,12 @@ This guide is designed so a specialist can verify the mathematical and computati
 
 ```bash
 python3 scripts/verify_certificates.py
-python3 scripts/check_paper_tables.py
+python3 scripts/check_paper_tables.py --self-test
 ```
 
 What this checks without any Gaussian elimination:
 - **Zero-solver certificate verification (`verify_certificates.py`):** character tables, dual covectors vanishing on all three-term relations, $\tilde\tau_N$ and dual Hecke action at the distinguished prime $p_0$, distinctness of the listed basis orbit generators, explicit $(d-1)\times(d-1)$ inverse minors witnessing $\dim = 1$ for the supplied $p_0$ matrices, companion-matrix projective orders, explicit invariant Hermitian forms, and Kronecker–Weber / maximal-subgroup divisibility bounds. *(Matrix and quotient-basis provenance from the full modular-symbol presentation are verified by the independent reconstructions in Step 2, and end-to-end in Lean 4 at level $223$, $p=3$.)*
-- **Paper-to-certificate sync (`check_paper_tables.py`):** parses Tables 1, 2, 3, primitive roots, and §5.3 involution eigenvalues directly from [`paper/u3_galois.tex`](paper/u3_galois.tex) (and verifies text sync with [`paper/u3_galois.pdf`](paper/u3_galois.pdf)) against `certificates/*.json` (151 assertions).
+- **Paper-to-certificate sync (`check_paper_tables.py`):** parses every cell of Tables 1, 2, 3, primitive roots, and §5.3 involution eigenvalues directly from both [`paper/u3_galois.tex`](paper/u3_galois.tex) and the compiled [`paper/u3_galois.pdf`](paper/u3_galois.pdf) (`pdftotext -layout`) against `certificates/*.json` (plus negative mutation self-tests confirming altered PDF cells are rejected).
 
 ---
 
@@ -23,7 +23,7 @@ What this checks without any Gaussian elimination:
 python3 scripts/benchmark_published.py --quick
 ```
 
-Reproduces **27 checks across 20 published $\mathrm{GL}_3$ modular-symbol levels** from van Geemen–van der Kallen–Top–Verberkmoes (1997), Ash–Doud–Pollack (2002), De Witt–Doud (2009), and Ash–Pollack–Soares (2004), plus two boundary-flag character-sign controls verifying the sign convention on $\chi(\gamma_{33})$ (details in [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md)).
+Runs **27 checks on 20 distinct levels**: **25 published cases** from van Geemen–van der Kallen–Top–Verberkmoes (1997), Ash–Doud–Pollack (2002), and De Witt–Doud (2009), plus **2 boundary-flag character-sign controls** (at levels $7$ and $11$) verifying the sign convention on $\chi(\gamma_{33})$. The full suite (`python3 scripts/benchmark_published.py --jobs 4`) additionally runs the two slowest published cases, including Ash–Pollack–Soares (2004) at level $251$ (29 checks on 21 levels; see [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md)).
 
 *(Optional full independent reconstruction from scratch — several minutes:)*
 ```bash
