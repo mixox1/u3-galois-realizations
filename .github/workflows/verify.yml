@@ -128,3 +128,22 @@ jobs:
         run: |
           docker run --rm --entrypoint /bin/bash -v "${{ github.workspace }}:/work:ro" sagemath/sagemath:latest \
             -c 'export PATH="/home/sage/sage:$PATH"; cp -r /work /tmp/repo && cd /tmp/repo && sage --version && sage scripts/verify_sage.sage'
+
+  independent-reconstruct:
+    name: Independent Quotient & Hecke Matrix Reconstruction (N=${{ matrix.level }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [181, 223, 281]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Independently reconstruct quotient & verify all Hecke matrices at level ${{ matrix.level }}
+        run: python3 benchmarks/independent.py --level ${{ matrix.level }}

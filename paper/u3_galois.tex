@@ -580,10 +580,11 @@ $\sigma$ $m$ times and applying Schur's lemma gives
 $P^{\sigma^{m-1}}\cdots P^\sigma P = c I_3$ for some $c \in \F_{q^{2m}}^\times$; applying
 $\sigma$ shows $c \in \F_{q^2}^\times$. By surjectivity of the norm
 $\Norm_{\F_{q^{2m}}/\F_{q^2}}$, pick $a \in \F_{q^{2m}}^\times$ with $\Norm(a) = c$ and set
-$P' = a^{-1} P$. Then $P'$ is a $1$-cocycle in
+$P' = a^{-1} P$. Then $(P')^{\sigma^{m-1}}\cdots (P')^\sigma P' = I_3$, so
+$\sigma \mapsto (P')^{-1}$ defines a $1$-cocycle in
 $Z^1(\Gal(\F_{q^{2m}}/\F_{q^2}), \GL_3(\F_{q^{2m}}))$. By non-abelian Hilbert's Theorem~90,
-$P' = Q^{-\sigma} Q$ for some $Q \in \GL_3(\F_{q^{2m}})$, and $Q \bar\rho_0 Q^{-1}$ takes
-values in $\GL_3(\F_{q^2})$.
+$(P')^{-1} = Q^{-1} Q^\sigma$, i.e.\ $P' = (Q^\sigma)^{-1} Q$ for some $Q \in \GL_3(\F_{q^{2m}})$,
+and $Q \bar\rho_0 Q^{-1}$ takes values in $\GL_3(\F_{q^2})$.
 
 \emph{Construction of an invariant Hermitian form.} For any $p \nmid \ell N$, the
 characteristic polynomial of $\bar\rho_0^\vee(\Frob_p)$ is
@@ -611,8 +612,9 @@ $v \in \F_{q^2}^3$, then $H'_{ii} = 0$ and
 $\Tr_{\F_{q^2}/\F_q}(H'_{ij}\alpha^q) = H'_{ij}\alpha^q + (H'_{ij})^q \alpha = 0$ for all
 $\alpha \in \F_{q^2}$, contradicting $\det(H') \ne 0$ since $\F_{q^2}/\F_q$ is separable and
 hence has nonzero trace. Gram--Schmidt orthogonalization and surjectivity of
-$\Norm : \F_{q^2}^\times \to \F_q^\times$ therefore conjugate $H'$ to $I_3$, placing
-$\bar\rho_0(G_{\Q, \{\ell, N\}})$ inside $\GU_3(\F_q)$.
+$\Norm : \F_{q^2}^\times \to \F_q^\times$ therefore yield $S \in \GL_3(\F_{q^2})$ realizing
+the Hermitian congruence $S^T H' S^{(q)} = I_3$, placing
+$S^{-1}\bar\rho_0(G_{\Q, \{\ell, N\}})S$ inside $\GU_3(\F_q)$.
 
 (2) Every $A \in \GU_3(\F_q)$ has $\det(A) \in \mu_{q+1}$. By Chebotarev density and
 finiteness of the image, every $\bar\rho_0(g)$ ($g \in G_{\Q, \{\ell, N\}}$) is conjugate

@@ -33,7 +33,7 @@ python3 benchmarks/independent.py
 ```text
 u3-galois-realizations/
 ├── REFEREE_QUICKSTART.md             # 5-minute specialist audit ladder
-├── .github/workflows/verify.yml      # GitHub Actions CI (Python, tables, benchmarks, SageMath, Lean 4)
+├── .github/workflows/verify.yml      # GitHub Actions CI (Python, tables, benchmarks, independent solver, SageMath, Lean 4)
 ├── paper/
 │   ├── u3_galois.tex                 # LaTeX manuscript (amsart)
 │   └── u3_galois.pdf                 # Compiled manuscript
