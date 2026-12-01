@@ -3,7 +3,7 @@
 A reader auditing this Lean 4 package does **not** need to read all 36 modules (~10,500 lines). By the De Bruijn criterion, verifying the formal claims requires inspecting only:
 
 1. The **flagship theorem statements** and their `#print axioms` output (Section 1).
-2. The **~8 core `structure`/`def` definitions** (~75 lines total) that appear in those statements (Section 2).
+2. The **~8 core `structure`/`def` definitions** (~125 lines total across the linked ranges) that appear in those statements (Section 2).
 3. The **boundary** separating kernel-checked theory, `native_decide` certificate checks, and external mathematical inputs (Section 3).
 
 Static audit across all `.lean` files: **0 `axiom`, 0 `opaque`, 0 `sorry`, 0 `admit`, 0 `partial`, 0 `unsafe`, 0 `implemented_by`**, and **0 external Lean dependencies** (`lake-manifest.json` is empty; toolchain `leanprover/lean4:v4.37.0-rc1`).
@@ -17,8 +17,8 @@ Static audit across all `.lean` files: **0 `axiom`, 0 `opaque`, 0 `sorry`, 0 `ad
 | `U3Galois.GlobalHecke.global_semilinear_hecke_intertwining` | Theorem 3.1(4) — $\tilde\tau_N \circ T(p,1) = \chi(p)\,T(p,p) \circ \tilde\tau_N$ on twisted Steinberg coinvariants for every good index $p$ | [`GlobalHecke.lean`](U3Galois/GlobalHecke.lean#L451-L455) | `[propext, Classical.choice, Quot.sound]` |
 | `U3Galois.GlobalHecke.eigenvalue_symmetry` | Corollary 3.2 — global unitary relation $\chi(p)\,b_p = a_p^q$ for every good index $p$ from a 1D joint eigenspace at $p_0$ | [`GlobalHecke.lean`](U3Galois/GlobalHecke.lean#L462-L486) | `[propext, Classical.choice, Quot.sound]` |
 | `U3Galois.UnitaryDescent.proposition42` | Proposition 4.2 — coefficient descent to $\mathbb{F}_{q^2}$, invariant Hermitian form, char-free Gram–Schmidt to $\mathrm{GU}_3(\mathbb{F}_q)$, and $\mathrm{PSU}_3(\mathbb{F}_q)$ descent | [`Proposition42.lean`](U3Galois/Proposition42.lean#L118-L171) | `[propext, Classical.choice, Quot.sound]` |
-| `U3Galois.UnitaryDescent.unitary_descent_q8` / `unitary_descent_q9` | Proposition 4.2 specialized to $\mathbb{F}_{64}$ (char 2) and $\mathbb{F}_{81}$ (char 3) with kernel-checked field arithmetic | [`DescentFiniteFields.lean`](U3Galois/DescentFiniteFields.lean#L241-L258) | `[propext, Classical.choice, Quot.sound]` |
-| `U3Galois.Bykovskii.corollary32_level223` | End-to-end level-223 ($U_3(8)$) specialization of Corollary 3.2 on the actual 41D dual space and checked $p=3$ Ash–Rudolph operators | [`Eigenspace223.lean`](U3Galois/Eigenspace223.lean#L194-L244) | `[propext, Classical.choice, Quot.sound]` + 7 explicit `native_decide` lemmas (`Level223`, `GeometricMatrices223`) |
+| `U3Galois.UnitaryDescent.unitary_descent_q8` / `unitary_descent_q9` | Unitary & $\mathrm{PSU}_3$ descent specialized to coefficient-field models over $\mathbb{F}_{64}$ (char 2) and $\mathbb{F}_{81}$ (char 3) with kernel-checked field arithmetic (via `unitary_model_of_frobenius`) | [`DescentFiniteFields.lean`](U3Galois/DescentFiniteFields.lean#L241-L258) | `[propext, Classical.choice, Quot.sound]` |
+| `U3Galois.Bykovskii.corollary32_level223` | End-to-end level-223 ($U_3(8)$) **dual** specialization of Corollary 3.2 on `Dual character223` (41D model + checked $p=3$ Ash–Rudolph operators; assuming `Bykovskii.Presentation` & `CommutesAtThree223`) | [`Eigenspace223.lean`](U3Galois/Eigenspace223.lean#L194-L244) | `[propext, Classical.choice, Quot.sound]` + 7 explicit `native_decide` lemmas (`Level223`, `GeometricMatrices223`) |
 
 > All 30 theory modules (`Building`, `SteinbergCycles`, `ModularSymbols`, `TauInvolution`, `RationalTau`, `HeckeCosets`, `FiniteHeckeCosets`, `GlobalHecke`, `BykovskiiBridge`, `ProjectiveRows`, `AshRudolph`, `AshRudolphExistence`, `CertificateCoordinates`, `CertifiedEvaluation`, `DualHeckeBridge`, `CoordinateRank`, `SparseElimination`, `HeckeAtThree`, `CertificateLevel223`, `Level223Geometry`, `Eigenspace223`, `Matrix3Field`, `Hermitian3`, `Orthonormal3`, `CoefficientDescent`, `Descent42`, `Proposition42`, `FiniteFields`, `DescentFiniteFields`, `GroupTheory`) contain **zero** uses of `native_decide`.
 
@@ -26,7 +26,7 @@ For full `#check` type signatures and `#print axioms` logs of all bridge and lev
 
 ---
 
-## 2. Core Definitions to Inspect (~75 Lines Total)
+## 2. Core Definitions to Inspect (~125 Lines Total)
 
 To confirm the theorems above encode the genuine mathematical objects (and not vacuous surrogates), inspect these eight definitions:
 

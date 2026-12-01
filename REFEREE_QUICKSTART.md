@@ -12,7 +12,7 @@ python3 scripts/check_paper_tables.py
 ```
 
 What this checks without any Gaussian elimination:
-- **Zero-solver certificate verification (`verify_certificates.py`):** character tables, dual covectors vanishing on all three-term relations, $\tilde\tau_N$ and dual Hecke action at the distinguished prime $p_0$, explicit $(d-1)\times(d-1)$ inverse minors witnessing $\dim = 1$ for every joint eigenspace, companion-matrix projective orders, explicit invariant Hermitian forms, and Kronecker–Weber / maximal-subgroup divisibility bounds.
+- **Zero-solver certificate verification (`verify_certificates.py`):** character tables, dual covectors vanishing on all three-term relations, $\tilde\tau_N$ and dual Hecke action at the distinguished prime $p_0$, distinctness of the listed basis orbit generators, explicit $(d-1)\times(d-1)$ inverse minors witnessing $\dim = 1$ for the supplied $p_0$ matrices, companion-matrix projective orders, explicit invariant Hermitian forms, and Kronecker–Weber / maximal-subgroup divisibility bounds. *(Matrix and quotient-basis provenance from the full modular-symbol presentation are verified by the independent reconstructions in Step 2, and end-to-end in Lean 4 at level $223$, $p=3$.)*
 - **Paper-to-certificate sync (`check_paper_tables.py`):** parses Tables 1, 2, 3, primitive roots, and §5.3 involution eigenvalues directly from [`paper/u3_galois.tex`](paper/u3_galois.tex) (and verifies text sync with [`paper/u3_galois.pdf`](paper/u3_galois.pdf)) against `certificates/*.json` (151 assertions).
 
 ---
@@ -23,7 +23,7 @@ What this checks without any Gaussian elimination:
 python3 scripts/benchmark_published.py --quick
 ```
 
-Reproduces **27 checks across 20 published $\mathrm{GL}_3$ modular-symbol levels** from van Geemen–van der Kallen–Top–Verberkmoes (1997), Ash–Doud–Pollack (2002), De Witt–Doud (2013), and Ash–Pollack–Soares (2004), plus two boundary-flag character-sign controls verifying the sign convention on $\chi(\gamma_{33})$ (details in [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md)).
+Reproduces **27 checks across 20 published $\mathrm{GL}_3$ modular-symbol levels** from van Geemen–van der Kallen–Top–Verberkmoes (1997), Ash–Doud–Pollack (2002), De Witt–Doud (2009), and Ash–Pollack–Soares (2004), plus two boundary-flag character-sign controls verifying the sign convention on $\chi(\gamma_{33})$ (details in [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md)).
 
 *(Optional full independent reconstruction from scratch — several minutes:)*
 ```bash

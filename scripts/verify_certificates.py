@@ -311,6 +311,9 @@ def verify_one(path):
     v = ec["primal_eigenvector"]
     phi_b = ec["dual_covector_basis"]
     assert len(basis_mats) == len(v) == len(phi_b) == d
+    basis_gids = [coset_to_gen[idx[tuple(pt)]][0] for pt in cert["space"]["basis_cosets"]]
+    assert all(g != -1 for g in basis_gids), "Listed basis contains a zero W_3^+ orbit"
+    assert len(set(basis_gids)) == d, "Listed basis contains duplicate or W_3^+-equivalent cosets"
     assert phi_b == [eval_phi(M0) for M0 in basis_mats], "Dual covector does not agree on the listed basis"
     assert any(x != 0 for x in v)
     dot = 0
@@ -416,6 +419,8 @@ def main():
         print(f"  {fn}: (ord_2, ord_13) = {sig}")
     print("  Pairwise distinct companion-order pairs: PASS")
     print("Fast checks passed for all four certificates.")
+    print("Note: step [4] verifies supplied matrices and rank witnesses; verify quotient basis")
+    print("and matrix provenance with export_certificates.py --check or benchmarks/independent.py.")
     print(f"{'='*74}")
 
 

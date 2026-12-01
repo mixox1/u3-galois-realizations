@@ -162,11 +162,11 @@ theorem all_U3_8_certificates_verified :
 #print axioms kw_exclusion_U3_9_N181
 #print axioms u3_9_no_maximal_contains_73_and_80
 #print axioms u3_8_no_maximal_contains_19_and_21
-
--- Finite-field, Bykovskii, matrix, and companion certificates (core + native_decide ONLY):
 #print axioms f81_hilbert90
 #print axioms f64_trace_nonvanishing
 #print axioms f64_mu3_is_cube_in_mu9
+
+-- Bykovskii, matrix, and companion certificates (core + native_decide ONLY):
 #print axioms bykovskii_cert_u3_9_N181_c1_ok
 #print axioms bykovskii_cert_u3_9_N181_c2_ok
 #print axioms bykovskii_cert_u3_9_N281_c1_ok

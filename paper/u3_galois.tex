@@ -137,7 +137,7 @@ In particular, the three fields are pairwise linearly disjoint over $\Q$.
 
 \begin{theorem}[Realization of $U_3(8)$ over $\Q$]
 \label{thm:U3_8}
-Under the same assumption \cite[Theorem~1.0.3, Corollary~5.4.3]{Scholze2015}, there exists
+Under the same assumption \cite[Theorem~1.0.3, Theorem~5.4.1, Corollary~5.4.3]{Scholze2015}, there exists
 a Galois extension $L/\Q$ with $\Gal(L/\Q) \cong U_3(8)$, unramified outside $\{2, 223\}$,
 arising from a Hecke eigenclass in
 $H_0(\Gamma_0(223), \St_3 \otimes \F_{64}(\chi_3))$.
@@ -250,8 +250,9 @@ yields a canonical isomorphism
 \]
 Because the right actions of $K_0(N)$ and of the spherical Hecke correspondences act purely
 on the finite adelic factor $\GL_3(\A_f)$ and leave the archimedean factor $D$ unchanged,
-they preserve this global orientation across all $\frac{1}{2}(N-1)(r-1)$ connected components
-of $X_{K^{(r)}}$. Let $\T^{rN}$ be the abstract spherical Hecke algebra away from $\{r,N\}$. For a good
+they preserve this global orientation across all $\frac{1}{2}(r-1)$ connected components
+of $X_{K^{(r)}}$ (note $\det(K_1(N)_N)=\Z_N^\times$ via $\diag(u,1,1)$, so
+$\pi_0(X_{K^{(r)}})\cong \{\pm 1\}\backslash (\Z/r\Z)^\times$). Let $\T^{rN}$ be the abstract spherical Hecke algebra away from $\{r,N\}$. For a good
 adelic double coset $K^{(r)}sK^{(r)}$, write $\pi_1$ and $\pi_s$ for the maps from the
 level $K^{(r)}\cap s K^{(r)}s^{-1}$ given by $[x]\mapsto[x]$ and $[x]\mapsto[xs]$.
 The convolution action on cohomology is $\operatorname{Tr}_{\pi_1}\pi_s^*$, which on functions
@@ -350,8 +351,9 @@ Two checks are useful when comparing Hecke and Frobenius conventions.
         satisfies $(p^k)^2 = 1$ and $(p^k)^{10} = 1$, so twisting $\bar\rho_0$ by $\chi_{\mathrm{cyc}}^k$
         replaces $(t_1(p), t_2(p), \chi(p)^{-1})$ by
         $(t'_1, t'_2, d') = (p^k t_1(p),\, t_2(p),\, p^k \chi(p)^{-1})$, which still satisfies
-        $t'_2 = d'(t'_1)^9$ and $d' \in \mu_{10} = (\mu_{10})^3$. Finally, since every
-        eigenclass satisfies $\bar\rho_0^\vee \cong \bar\rho_0^{(q)}$, dualizing merely
+        $t'_2 = d'(t'_1)^9$ and $d' \in \mu_{10} = (\mu_{10})^3$. Finally, for any
+        eigenclass satisfying Corollary~\ref{cor:unitary} (so that $\bar\rho_0^\vee \cong \bar\rho_0^{(q)}$
+        by Proposition~\ref{prop:unitary_descent}), dualizing merely
         applies $\sigma_q \in \Gal(\F_{q^2}/\F_q)$, preserving $\GU_3(\F_q)$, $U_3(q)$, and
         all projective orders.
 \end{enumerate}
@@ -566,10 +568,13 @@ $t_2(p) = \chi(p)^{-1} t_1(p)^q$ for all $p \nmid \ell N$. Then:
 (1) \emph{Descent to $\GL_3(\F_{q^2})$.} Because all coefficients of $P_p(X)$ lie in
 $\F_{q^2}$ for all $p \nmid \ell N$, Chebotarev density yields
 $\det(X I_3 - \bar\rho_0^{(q^2)}(g)) = \det(X I_3 - \bar\rho_0(g))$ for all
-$g \in G_{\Q, \{\ell, N\}}$. By the characteristic-polynomial Brauer--Nesbitt theorem
-\cite[Theorem~30.16]{CurtisReiner1962} (which requires no assumption on $\ell$),
-$\bar\rho_0^{(q^2)} \cong \bar\rho_0$. Since $\bar\rho_0$ is continuous, its image is
-finite and lies in $\GL_3(\F_{q^{2m}})$ for some $m \ge 1$. Pick $P \in \GL_3(\F_{q^{2m}})$
+$g \in G_{\Q, \{\ell, N\}}$. By continuity, $\bar\rho_0$ factors through a finite quotient, so
+equality of characteristic polynomials on group elements determines the Brauer characters
+(equivalently, extends to the group algebra via determinant laws \cite[\S1.12]{Chenevier2014},
+\cite[Remark~2.4.7(iii)]{WieseNotes}); hence the characteristic-polynomial Brauer--Nesbitt
+theorem \cite[Theorem~30.16 and Theorem~82.7]{CurtisReiner1962} (valid in all characteristics)
+yields $\bar\rho_0^{(q^2)} \cong \bar\rho_0$. Since the image of $\bar\rho_0$ is
+finite, it lies in $\GL_3(\F_{q^{2m}})$ for some $m \ge 1$. Pick $P \in \GL_3(\F_{q^{2m}})$
 with $\bar\rho_0(g)^{\sigma} = P \bar\rho_0(g) P^{-1}$ ($\sigma = \Frob_{q^2}$). Iterating
 $\sigma$ $m$ times and applying Schur's lemma gives
 $P^{\sigma^{m-1}}\cdots P^\sigma P = c I_3$ for some $c \in \F_{q^{2m}}^\times$; applying
@@ -587,8 +592,9 @@ characteristic polynomial of $\bar\rho_0^\vee(\Frob_p)$ is
 \]
 Using $t_2(p) = \chi(p)^{-1} t_1(p)^q$ and $\chi(p)^{q+1} = 1$, we obtain
 $t_2(p)\chi(p) = t_1(p)^q$, $t_1(p)\chi(p) = t_2(p)^q$, and $\chi(p) = (\chi(p)^{-1})^q$,
-which equals $\det(X I_3 - \bar\rho_0^{(q)}(\Frob_p))$. Again by Chebotarev and
-Brauer--Nesbitt \cite[Theorem~30.16]{CurtisReiner1962}, $\bar\rho_0^\vee \cong \bar\rho_0^{(q)}$.
+which equals $\det(X I_3 - \bar\rho_0^{(q)}(\Frob_p))$. Again by Chebotarev, finiteness of the
+image, and Brauer--Nesbitt \cite[Theorems~30.16 and~82.7]{CurtisReiner1962}
+\cite[Remark~2.4.7(iii)]{WieseNotes}, $\bar\rho_0^\vee \cong \bar\rho_0^{(q)}$.
 Since both are defined over $\F_{q^2}$, there exists $H \in \GL_3(\F_{q^2})$ such that
 \[
   \bar\rho_0(g)^T H \bar\rho_0(g)^{(q)} = H \qquad \forall g \in G_{\Q, \{\ell, N\}}.
@@ -608,9 +614,11 @@ hence has nonzero trace. Gram--Schmidt orthogonalization and surjectivity of
 $\Norm : \F_{q^2}^\times \to \F_q^\times$ therefore conjugate $H'$ to $I_3$, placing
 $\bar\rho_0(G_{\Q, \{\ell, N\}})$ inside $\GU_3(\F_q)$.
 
-(2) Every $A \in \GU_3(\F_q)$ has $\det(A) \in \mu_{q+1}$. Under either hypothesis,
-$\det(\bar\rho_0(g)) = \chi(g)^{-1} \in (\mu_{q+1})^3 = \det(Z(\GU_3(\F_q)))$ for every
-$g \in G_{\Q, \{\ell, N\}}$. Choosing $\zeta \in \mu_{q+1}$ with $\zeta^3 = \det(\bar\rho_0(g))$,
+(2) Every $A \in \GU_3(\F_q)$ has $\det(A) \in \mu_{q+1}$. By Chebotarev density and
+finiteness of the image, every $\bar\rho_0(g)$ ($g \in G_{\Q, \{\ell, N\}}$) is conjugate
+to $\bar\rho_0(\Frob_p)$ for some $p \nmid \ell N$. Under either hypothesis,
+$\det(\bar\rho_0(g)) = \det(\bar\rho_0(\Frob_p)) = \chi(p)^{-1} \in (\mu_{q+1})^3 = \det(Z(\GU_3(\F_q)))$.
+Choosing $\zeta \in \mu_{q+1}$ with $\zeta^3 = \det(\bar\rho_0(g))$,
 we have $\zeta^{-1}\bar\rho_0(g) \in \SU_3(\F_q)$, so $\mathbb{P}\bar\rho_0(g) \in \PSU_3(\F_q) = U_3(q)$.
 \end{proof}
 
@@ -651,13 +659,13 @@ $\mathcal{C}_5$ unitary subfield subgroups (three conjugacy classes of
 $\PGU_3(2) \cong 3^2:Q_8.3$, each of order $216$).
 The unique maximal subgroup order divisible by $19$ is $57 = 3 \cdot 19$.
 
-(3) Write $S=U_3(9)$. By Goursat's lemma and simplicity of $S$, a proper subdirect
+(3) Write $S=U_3(9)$. By Goursat's lemma and non-abelian simplicity of $S$, a proper subdirect
 product in $S\times S$ is the graph of an automorphism. Automorphisms preserve element
 orders, so the Frobenius order pairs at $2$ and $13$ rule out each such graph. Let
 $H=\Gal(K_1 K_2 K_3/\Q)\subseteq S^3$. Since every pairwise projection is surjective,
 Goursat's lemma applied to $(S\times S)\times S$ shows that if $H$ were proper it
 would be the graph of a surjection $S\times S\to S$. The two factor images are
-commuting normal subgroups of $S$, so only one can be nontrivial. Such a surjection
+commuting normal subgroups of the non-abelian simple group $S$, so only one can be nontrivial. Such a surjection
 would force a graph on a pair of factors, which has been ruled out. Hence $H=S^3$.
 \end{proof}
 
@@ -669,10 +677,10 @@ would force a graph on a pair of factors, which has been ruled out. Hence $H=S^3
 \subsection{Modular-symbol presentation}
 By Bykovskii \cite{Bykovskii2003} and Church--Putman \cite[Theorem~B]{ChurchPutman2017},
 $\St_3$ is generated as a $\Z[\SL_3(\Z)]$-module by unimodular frames $[M]$
-($M \in \SL_3(\Z)$) subject only to the signed permutation relations
+($M \in \SL_3(\Z)$) subject to two families of relations: the signed permutation relations
 $[Mw] = \varepsilon(w)[M]$ for $w\in W_3^+=W_3\cap\SL_3(\Z)$, where $W_3$ is the
-signed permutation group and $\varepsilon(w)$ is the sign of its underlying permutation.
-The group $W_3^+$ has order $24$. The three-term additive relation is
+signed permutation group and $\varepsilon(w)$ is the sign of its underlying permutation
+(the group $W_3^+$ has order $24$), together with the three-term additive relation
 $[M] + [MU] + [MU^2] = 0$, where
 $U = \left(\begin{smallmatrix} 0 & -1 & 0 \\ 1 & -1 & 0 \\ 0 & 0 & 1 \end{smallmatrix}\right)$.
 Indeed, the first two columns of $MU$ and $MU^2$ are $(v_2,-v_1-v_2)$ and
