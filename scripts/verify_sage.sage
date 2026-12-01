@@ -61,9 +61,12 @@ def verify_cert_sage(path):
     phi_b = vector(K, [i2k[x] for x in ec["dual_covector_basis"]])
     assert phi_b.dot_product(v) == K(1)
     lam_p = i2k[ec["primal_tau_lambda"]]
+    lam_d = i2k[ec["dual_tau_lambda"]]
     assert lam_p**(q + 1) == K(1)
+    assert lam_d == lam_p**q
     assert A * vector(K, [x**q for x in v]) == lam_p * v
-    print(f"  [2] Native matrix A * A^({q}) == I_{d} and tilde{{tau}}_{N}(v) = lam * v: PASS")
+    assert phi_b * A == lam_p * vector(K, [x**q for x in phi_b])
+    print(f"  [2] Native matrix A * A^({q}) == I_{d}, tilde{{tau}}_{N}(v) = lam_p * v, and primal/dual tau match: PASS")
 
     # 3. Verify EXACT eigenspace dimension == 1 using BOTH native Sage rank AND witness R * R_inv == I_{d-1}!
     p0 = ec["singer_prime"]

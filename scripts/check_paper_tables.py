@@ -578,9 +578,9 @@ def check_pdf_sync(certs: dict[str, dict]) -> tuple[bool, int, str | None]:
 def run_pdf_mutation_self_test(layout_txt: str, certs: dict[str, dict]) -> None:
     """Negative tests: mutating any single entry in Table 1, 2, or 3 MUST fail verification."""
     mutations = [
-        ("Table 2 row 1 order 73 -> 74", lambda s: s.replace("0                  73", "0                  74", 1)),
-        ("Table 3 p=5 order 21 -> 22", lambda s: s.replace("3                 21", "3                 22", 1)),
-        ("Table 1 N=181 dim 33 -> 34", lambda s: s.replace("1,318              33", "1,318              34", 1)),
+        ("Table 2 row 1 order 73 -> 74", lambda s: re.sub(r"(K1 \(N = 181\)[^\n]*\b0\s+)73\b", r"\g<1>74", s, count=1)),
+        ("Table 3 p=5 order 21 -> 22", lambda s: re.sub(r"(\n\s*5\s+t42[^\n]*\b3\s+)21\b", r"\g<1>22", s, count=1)),
+        ("Table 1 N=181 dim 33 -> 34", lambda s: re.sub(r"(1,318\s+)33\b", r"\g<1>34", s, count=1)),
     ]
     for label, mutate in mutations:
         mutated = mutate(layout_txt)

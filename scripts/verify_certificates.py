@@ -319,12 +319,16 @@ def verify_one(path):
     dot = 0
     for i in range(d): dot = ADD[dot][MUL[phi_b[i]][v[i]]]
     assert dot == 1
-    # Check primal tilde{tau}_N(v) = lam_p * v:
+    # Check primal tilde{tau}_N(v) = lam_p * v and primal/dual compatibility:
+    # Since phi(v) = 1 and tau^*(phi)(x) = phi(tau(x))^q, we must have
+    # lam_d = lam_p^q and phi_b * A = lam_p * phi_b^(q) (equivalently phi_b^(q) * A^(q) = lam_d * phi_b).
     lam_p = ec["primal_tau_lambda"]
     assert MUL[lam_p][CONJ[lam_p]] == 1
+    assert lam_d == CONJ[lam_p], "Primal/dual involution eigenvalues disagree (expected lam_d == lam_p^q)"
     vq = [[CONJ[x]] for x in v]
     Avq = mat_mul_F(A, vq, F)
     assert all(Avq[i][0] == MUL[lam_p][v[i]] for i in range(d))
+    assert mat_mul_F([phi_b], A, F) == [[MUL[lam_p][CONJ[x]] for x in phi_b]], "Dual covector disagrees with A_tau_matrix"
 
     # Zero-solver rank-(d-1) proof via R * R_inv = I_{d-1}:
     rw = ec["rank_witness"]
