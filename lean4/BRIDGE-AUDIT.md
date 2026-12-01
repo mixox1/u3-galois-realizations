@@ -14,8 +14,8 @@ At level 223, `firstAt3` and `secondAt3` prove membership, coverage and distinct
 
 | Level | What the existing Lean checks establish | What is still needed for a concrete application of Corollary 3.2 |
 |---|---|---|
-| 181, both systems | Full three-term checks for the expanded covectors, values on the listed coordinates, original reductions at (p_0=2), and matrix/rank checks on the supplied arrays | A verified coordinate basis for the entire presentation and a proof that the supplied matrices at (p_0) are the actions of the actual double cosets in these coordinates |
-| 281 | The analogous covector and matrix checks at (p_0=7) | The same coordinate and operator identifications |
+| 181, both systems | Full three-term checks for the expanded covectors, values on the listed coordinates, original reductions at $`p_0 = 2`$, and matrix/rank checks on the supplied arrays | A verified coordinate basis for the entire presentation and a proof that the supplied matrices at $`p_0`$ are the actions of the actual double cosets in these coordinates |
+| 281 | The analogous covector and matrix checks at $`p_0 = 7`$ | The same coordinate and operator identifications |
 | 223 | Full 41-coordinate model, actual operators at 3 with both certified matrix actions, a joint eigenvector, the full geometric eigenline, and the norm-one action of the involution | Commutation of the first operator at 3 with the first operator at every good index on the stored covector, as required by `CommutesAtThree223` |
 
 The general form of Corollary 3.2 on the geometric dual uses two genuine eigenvector equations at the initial prime, a one-dimensional joint eigenspace, and commutation at every good index. At level 223 the first operator alone cuts out the line. The semilinear identity then supplies the second eigenvalue once first-family commutation is proved. The selected commutations of supplied matrices cover only the recorded indices. [DualCertificates.lean](U3Galois/DualCertificates.lean), [DualHeckeBridge.lean](U3Galois/DualHeckeBridge.lean), [Eigenspace223.lean](U3Galois/Eigenspace223.lean)
