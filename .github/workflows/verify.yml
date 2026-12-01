@@ -126,5 +126,5 @@ jobs:
 
       - name: Run scripts/verify_sage.sage in official sagemath/sagemath container
         run: |
-          docker run --rm -v "${{ github.workspace }}:/work:ro" sagemath/sagemath:latest \
-            bash -c 'cp -r /work /tmp/repo && cd /tmp/repo && sage --version && sage scripts/verify_sage.sage'
+          docker run --rm --entrypoint /bin/bash -v "${{ github.workspace }}:/work:ro" sagemath/sagemath:latest \
+            -c 'export PATH="/home/sage/sage:$PATH"; cp -r /work /tmp/repo && cd /tmp/repo && sage --version && sage scripts/verify_sage.sage'
