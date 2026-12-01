@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python 3
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -95,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install elan
         run: |
@@ -104,7 +104,7 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Cache Lean 4 build artifacts
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: lean4/.lake/build
           key: lean4-${{ runner.os }}-${{ hashFiles('lean4/lean-toolchain', 'lean4/lakefile.lean', 'lean4/U3Galois.lean', 'lean4/U3Galois/*.lean') }}
@@ -122,7 +122,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Run scripts/verify_sage.sage in official sagemath/sagemath container
         run: |
@@ -138,10 +138,10 @@ jobs:
         level: [181, 223, 281]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python 3
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
