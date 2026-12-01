@@ -163,13 +163,16 @@ def verify_one(path):
     print(f"VERIFYING {os.path.basename(path)}  ({grp} at Gamma_0({N}, chi_{order}) over F_{F['size']})")
     print(f"{'='*74}")
 
-    # 1. Verify Dirichlet character chi from scratch!
+    # 1. Verify prime level N, exact primitive root gN, and Dirichlet character chi from scratch!
+    assert N >= 2 and all(N % d != 0 for d in range(2, int(N**0.5) + 1)), f"Level N={N} is not prime"
+    gN = cert["primitive_root_N"]
+    assert 1 < gN < N and pow(gN, N - 1, N) == 1 and all(pow(gN, (N - 1) // pf, N) != 1 for pf in prime_factors(N - 1)), \
+        f"primitive_root_N={gN} does not have exact order {N - 1} mod {N}"
     chi = cert["chi_table"]
     assert len(chi) == N and chi[0] == 0 and chi[1] == 1 and chi[N - 1] == 1
     for u in range(1, N):
         assert chi[u] != 0 and CONJ[chi[u]] == INV[chi[u]]
-        # Multiplicativity check on generator gN:
-        gN = cert["primitive_root_N"]
+        # Multiplicativity check on verified generator gN of (Z/NZ)^x:
         assert chi[(u * gN) % N] == MUL[chi[u]][chi[gN]]
     # Verify exact order:
     z = chi[cert["primitive_root_N"]]

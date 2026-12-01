@@ -282,7 +282,10 @@ lemma identifies the target of $\pi_r$ with $H_0(\Gamma_0(N), \St_3 \otimes \F_{
 with coinvariant rule \eqref{eq:coinv}. Under this identification, the cohomological
 double coset of $s_p=\diag(1,1,p)$ at $p\nmid rN$ uses the shifts
 $(\alpha^{-1})_p\times 1^p$ on homology for $\alpha\in R_{p,1}$. Indeed,
-both $R_{p,1}$ and $\GL_3(\Z_p)s_p^{-1}\GL_3(\Z_p)/\GL_3(\Z_p)$ have size $p^2+p+1$,
+$R_{p,1}$ has size $p^2+p+1$ (bijecting with the index-$p$ row sublattices between
+$p\Z^3$ and $\Z^3$, since the elementary matrices $I_3+NtE_{ij}$ ($i\neq j$) show that
+$\Gamma_0(N)\twoheadrightarrow\SL_3(\F_p)$ acts transitively on subspaces when $p\nmid N$),
+matching the size of $\GL_3(\Z_p)s_p^{-1}\GL_3(\Z_p)/\GL_3(\Z_p)$,
 and $\alpha_1^{-1}\GL_3(\Z_p)=\alpha_2^{-1}\GL_3(\Z_p)$ forces
 $\alpha_2\alpha_1^{-1}\in \SL_3(\Q)\cap\prod_v K_0(N)_v=\Gamma_0(N)$
 (since $\det(\alpha_i)=p\in\Z_v^\times$ and $\alpha_i\in K_0(N)_v$ for all $v\neq p$),
@@ -610,10 +613,13 @@ $t_2(p)\chi(p) = t_1(p)^q$, $t_1(p)\chi(p) = t_2(p)^q$, and $\chi(p) = (\chi(p)^
 which equals $\det(X I_3 - \bar\rho_0^{(q)}(\Frob_p))$. Again by Chebotarev, finiteness of the
 image, and Brauer--Nesbitt \cite[Theorems~30.16 and~82.7]{CurtisReiner1962}
 \cite[Remark~2.4.7(iii)]{WieseNotes}, $\bar\rho_0^\vee \cong \bar\rho_0^{(q)}$.
-Since both are defined over $\F_{q^2}$, there exists $H \in \GL_3(\F_{q^2})$ such that
-\[
-  \bar\rho_0(g)^T H \bar\rho_0(g)^{(q)} = H \qquad \forall g \in G_{\Q, \{\ell, N\}}.
-\]
+Because the intertwining equations
+\begin{equation*}
+  \bar\rho_0(g)^T H \bar\rho_0(g)^{(q)} = H \qquad \forall g \in G_{\Q, \{\ell, N\}}
+\end{equation*}
+are linear over $\F_{q^2}$, their solution space commutes with scalar extension
+$\F_{q^2} \hookrightarrow \overline{\F}_\ell$ and hence contains a nonzero matrix
+$H \in M_3(\F_{q^2})$, which is automatically invertible by absolute irreducibility.
 Taking transposes and applying $\sigma_q$ shows that $(H^T)^{(q)}$ also intertwines
 $\bar\rho_0^\vee$ and $\bar\rho_0^{(q)}$. By Schur's lemma, $(H^T)^{(q)} = \lambda H$ for
 some $\lambda \in \F_{q^2}^\times$; applying transpose and $\sigma_q$ again yields
@@ -625,9 +631,10 @@ Finally, $H'$ cannot be alternating (even when $\ell = 2$): if $v^T H' v^{(q)} =
 $v \in \F_{q^2}^3$, then $H'_{ii} = 0$ and
 $\Tr_{\F_{q^2}/\F_q}(H'_{ij}\alpha^q) = H'_{ij}\alpha^q + (H'_{ij})^q \alpha = 0$ for all
 $\alpha \in \F_{q^2}$, contradicting $\det(H') \ne 0$ since $\F_{q^2}/\F_q$ is separable and
-hence has nonzero trace. Gram--Schmidt orthogonalization and surjectivity of
-$\Norm : \F_{q^2}^\times \to \F_q^\times$ therefore yield $S \in \GL_3(\F_{q^2})$ realizing
-the Hermitian congruence $S^T H' S^{(q)} = I_3$, placing
+hence has nonzero trace. The same nonvanishing-trace argument applies to the restriction of
+$H'$ to each nondegenerate orthogonal complement, so Gram--Schmidt orthogonalization and
+surjectivity of $\Norm : \F_{q^2}^\times \to \F_q^\times$ yield $S \in \GL_3(\F_{q^2})$
+realizing the Hermitian congruence $S^T H' S^{(q)} = I_3$, placing
 $S^{-1}\bar\rho_0(G_{\Q, \{\ell, N\}})S$ inside $\GU_3(\F_q)$.
 
 (2) Every $A \in \GU_3(\F_q)$ has $\det(A) \in \mu_{q+1}$. By Chebotarev density and

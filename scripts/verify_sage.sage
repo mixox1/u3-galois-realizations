@@ -8,7 +8,7 @@ Run with:
     sage scripts/verify_sage.sage
 """
 import json, os, sys
-from sage.all import GF, PolynomialRing, Matrix, vector, identity_matrix
+from sage.all import GF, PolynomialRing, Matrix, vector, identity_matrix, Mod, is_prime
 
 
 def build_sage_field_map(size):
@@ -43,9 +43,11 @@ def verify_cert_sage(path):
     ec = cert["eigenclass"]
     print(f"\n=== SageMath Native Verification: {os.path.basename(path)} ({grp}, N={N}, chi_{order}, dim={d}) ===")
 
-    # 1. Verify Dirichlet character chi over native K:
+    # 1. Verify prime level N, exact primitive root gN, and Dirichlet character chi over native K:
+    assert is_prime(N)
     chi = [i2k[x] for x in cert["chi_table"]]
     gN = cert["primitive_root_N"]
+    assert 1 < gN < N and Mod(gN, N).multiplicative_order() == N - 1
     assert chi[1] == K(1) and chi[N - 1] == K(1)
     assert chi[gN].multiplicative_order() == order
     for u in range(1, N):
