@@ -3,7 +3,8 @@ r"""
 Fast checks on the four modular-symbol certificates using the Python standard library.
 
 Checks the dual covector on the relations and evaluates the involution and the dual
-Hecke action at the distinguished prime on the listed basis and sampled generators.
+Hecke action at the distinguished prime (on all basis elements and sampled generators)
+and at every other recorded prime (on nonzero basis symbols) via Ash-Rudolph reduction.
 Checks the supplied matrices, rank witnesses, companion orders and Hermitian forms
 without Gaussian elimination. Use export_certificates.py --check to reconstruct the
 quotient basis and all operators from the modular-symbol presentation.
@@ -300,7 +301,21 @@ def verify_one(path):
         for al in reps2: s2 = ADD[s2][MUL[INV[chi[al[8] % N]]][eval_phi_int(mat_mul_Z(al, M0))]]
         pm = eval_phi(M0)
         assert s1 == MUL[h0["a_p"]][pm] and s2 == MUL[h0["b_p"]][pm]
-    print(f"  [3] Direct Ash-Rudolph check of tilde{{tau}}_{N}^*(phi)={lam_d}*phi & T({p0},1)^*,T({p0},{p0})^*: PASS")
+    # Direct Ash-Rudolph dual Hecke check at EVERY other recorded prime p != p0
+    # on nonzero basis symbols (uniquely pins down (a_p, b_p) without Gaussian elimination):
+    nonzero_basis = [M0 for M0 in basis_mats if eval_phi(M0) != 0][:2]
+    assert nonzero_basis, "Dual covector vanishes on all listed basis symbols!"
+    extra_primes = sorted(hd["p"] for hd in ec["hecke"].values() if hd["p"] != p0)
+    for p in extra_primes:
+        hp = ec["hecke"][str(p)]
+        r1, r2 = hecke_reps(p, "Tp1"), hecke_reps(p, "Tpp")
+        for M0 in nonzero_basis:
+            s1 = 0; s2 = 0
+            for al in r1: s1 = ADD[s1][MUL[INV[chi[al[8] % N]]][eval_phi_int(mat_mul_Z(al, M0))]]
+            for al in r2: s2 = ADD[s2][MUL[INV[chi[al[8] % N]]][eval_phi_int(mat_mul_Z(al, M0))]]
+            pm = eval_phi(M0)
+            assert s1 == MUL[hp["a_p"]][pm] and s2 == MUL[hp["b_p"]][pm], f"Direct Ash-Rudolph dual Hecke mismatch at p={p}"
+    print(f"  [3] Direct Ash-Rudolph check of tilde{{tau}}_{N}^*(phi)={lam_d}*phi & T(p,1)^*,T(p,p)^* at p={[p0]+extra_primes}: PASS")
 
     # 4. Primal/dual d x d matrix checks + ZERO-SOLVER rank-(d-1) certificate R * R_inv = I_{d-1}!
     d = cert["space"]["dim"]
