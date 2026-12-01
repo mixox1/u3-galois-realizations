@@ -5,7 +5,18 @@ The [manuscript](paper/u3_galois.pdf) establishes the following realizations und
 - **$U_3(9) = \mathrm{PSU}_3(\mathbb{F}_9)$** (order $42{,}573{,}600$) — **three pairwise non-isomorphic realizations** over $\mathbb{Q}$, unramified outside $\{3, 181\}$ (two classes on $\Gamma_0(181, \chi_{10})$) and $\{3, 281\}$ (one class on $\Gamma_0(281, \chi_{10})$), whose compositum realizes **$U_3(9)^3$** over $\mathbb{Q}$.
 - **$U_3(8) = \mathrm{PSU}_3(\mathbb{F}_8)$** (order $5{,}515{,}776$) — realized over $\mathbb{Q}$, unramified outside $\{2, 223\}$ (on $\Gamma_0(223, \chi_3)$).
 
-The repository provides code to reconstruct the four modular-symbol computations and several ways to check the resulting certificates. The passage from Hecke eigenclasses to Galois representations and the identification of the Galois groups are proved in the manuscript.
+The repository provides code to reconstruct the four modular-symbol computations and several ways to check the resulting certificates. For a **5-minute specialist audit** without reading the full Lean codebase, start with [`REFEREE_QUICKSTART.md`](REFEREE_QUICKSTART.md) and the 1-page De Bruijn checklist [`lean4/AUDIT_SUMMARY.md`](lean4/AUDIT_SUMMARY.md).
+
+## Proof & Verification Boundary
+
+| Verified in Lean 4 (`lake build`, 0 external deps) | Proved in the Manuscript (`paper/u3_galois.pdf`) | Cited External Literature |
+|---|---|---|
+| **Theorem 3.1 & Corollary 3.2** on twisted Steinberg coinvariants (`GlobalHecke.lean`, pure kernel) | **Section 2 (Prop. 2.1):** Borel–Serre duality + auxiliary torsion-free prime $r \ge 5$ adelic transfer | **Borel–Serre (1973, Thm. 11.4.2)**; **Bykovskii (2003)** / **Church–Putman (2017, Thm. B)** |
+| **Proposition 4.2** (coefficient descent, invariant Hermitian form, char-free Gram–Schmidt incl. $\ell = 2$, $\mathrm{PSU}_3$ descent) & $\mathbb{F}_{64}/\mathbb{F}_{81}$ specializations (`Proposition42.lean`, `DescentFiniteFields.lean`, pure kernel) | **Section 3 (Cor. 3.2):** commutativity of the unramified spherical Hecke algebra $\mathbb{T}^N$ via Section 2's adelic isomorphism | **Scholze (2015, Thms. 1.0.3, 5.4.1, Cor. 5.4.3 & Rem. 5.4.6)**; **Chenevier (2014, Thm. 2.12)**; **Halleck-Dubé (2026 preprint, §1.14)** |
+| **Bykovskii bridge & Ash–Rudolph soundness/termination** (`BykovskiiBridge.lean`, `AshRudolph*.lean`, pure kernel); **end-to-end 41D level-223 geometric model & $p=3$ eigenline** (`Level223*`, `Eigenspace223.lean`) | **Section 4 (Props. 4.1 & 4.3):** Kronecker–Weber irreducibility, surjectivity onto $U_3(9), U_3(8)$, and Goursat linear disjointness for $U_3(9)^3$ | **Chebotarev density**, **Brauer–Nesbitt** (Curtis–Reiner Thm. 30.16), **Schur's lemma**, **non-abelian Hilbert 90**, **Kronecker–Weber** |
+| **All 4 certificate bundles:** dual covector relations, $d\times d$ matrices, inverse rank minors, 16 companion orders, explicit Hermitian forms (`native_decide`, independently verified in pure Python and via SageMath in CI) | **Section 5 & Tables 1–3:** cross-checked automatically against `certificates/*.json` by `scripts/check_paper_tables.py` (151 assertions) | **Mitchell (1911)** / **Hartley (1925)** / **BHRD (2013, Tables 8.5–8.6)**; **Goursat's lemma** |
+
+*(For levels $181$ and $281$, full quotient reconstruction and matrix provenance are verified by two independent Python solvers — `scripts/export_certificates.py --check` and `benchmarks/independent.py` — while Lean checks the exported covectors, matrices, inverse minors, and companion orders; end-to-end geometric coordinate reconstruction in Lean is completed at level $223$.)*
 
 ## Published benchmarks
 
@@ -21,29 +32,68 @@ python3 benchmarks/independent.py
 
 ```text
 u3-galois-realizations/
+├── REFEREE_QUICKSTART.md             # 5-minute specialist audit ladder
+├── .github/workflows/verify.yml      # GitHub Actions CI (Python, tables, benchmarks, SageMath, Lean 4)
 ├── paper/
-│   ├── u3_galois.tex          # LaTeX manuscript (amsart)
-│   └── u3_galois.pdf          # Compiled manuscript
+│   ├── u3_galois.tex                 # LaTeX manuscript (amsart)
+│   └── u3_galois.pdf                 # Compiled manuscript
+├── benchmarks/
+│   ├── README.md                     # Published benchmark conventions, sources, and commands
+│   ├── RESULTS.md                    # Generated tables of 19 dimensions and 17 eigensystems
+│   ├── reference.json                # Reference data from VG, ADP, DD, APS, and boundary controls
+│   └── independent.py                # Standalone full-quotient and Hecke matrix reconstruction
 ├── certificates/
-│   ├── u3_9_N181_class1.json   # U_3(9) #1: Gamma_0(181, chi_10) mod 3 (dim=33, p=2 ord 73, p=11 ord 80)
-│   ├── u3_9_N181_class2.json   # U_3(9) #2: Gamma_0(181, chi_10) mod 3 (dim=33, p=2 ord 73, p=23 ord 80)
-│   ├── u3_9_N281_class1.json   # U_3(9) #3: Gamma_0(281, chi_10) mod 3 (dim=46, p=7 ord 73, p=37 ord 80)
-│   └── u3_8_N223_class1.json   # U_3(8):    Gamma_0(223, chi_3)  mod 2 (dim=41, p=3 ord 19, p=5  ord 21)
+│   ├── u3_9_N181_class1.json         # U_3(9) #1: Gamma_0(181, chi_10) mod 3 (dim=33, p=2 ord 73, p=11 ord 80)
+│   ├── u3_9_N181_class2.json         # U_3(9) #2: Gamma_0(181, chi_10) mod 3 (dim=33, p=2 ord 73, p=23 ord 80)
+│   ├── u3_9_N281_class1.json         # U_3(9) #3: Gamma_0(281, chi_10) mod 3 (dim=46, p=7 ord 73, p=37 ord 80)
+│   └── u3_8_N223_class1.json         # U_3(8):    Gamma_0(223, chi_3)  mod 2 (dim=41, p=3 ord 19, p=5  ord 21)
 ├── scripts/
-│   ├── export_certificates.py  # Generates all 4 JSON certificates from scratch
-│   ├── sl3_sharbly.py          # Modular-symbol routines used by the exporter
-│   ├── verify_certificates.py  # Fast certificate checks without Gaussian elimination
-│   ├── verify_sage.sage        # Matrix and polynomial checks using SageMath
-│   ├── json_to_magma.py        # Converts JSON certificates to Magma loader
-│   ├── verify_magma.m          # Matrix and polynomial checks using Magma
-│   └── generate_lean_certs.py  # Generates CompanionCerts, DualCertificates, BykovskiiCerts, VerifiedCertificates
-└── lean4/                      # Lean 4 (v4.37.0-rc1) package with no external dependencies
+│   ├── benchmark_published.py        # Reproduces published dimensions and Hecke eigensystems
+│   ├── check_paper_tables.py         # Cross-checks LaTeX/PDF Tables 1-3 & §5.3 prose against JSON (151 checks)
+│   ├── export_certificates.py        # Generates (or verifies via --check) all 4 JSON certificates
+│   ├── sl3_sharbly.py                # Modular-symbol routines used by the exporter
+│   ├── verify_certificates.py        # Fast certificate checks without Gaussian elimination
+│   ├── verify_sage.sage              # Matrix and polynomial checks using SageMath (run in CI)
+│   └── generate_lean_certs.py        # Generates CompanionCerts, DualCertificates, BykovskiiCerts, VerifiedCertificates
+└── lean4/                            # Zero-dependency Lean 4 (v4.37.0-rc1) package (36 modules, 77 jobs)
+    ├── AUDIT_SUMMARY.md              # 1-page De Bruijn audit checklist (flagship theorems + ~8 core definitions)
+    ├── BRIDGE-AUDIT.md               # Complete inventory of proven statements, #check signatures, and #print axioms
     ├── lean-toolchain
     ├── lakefile.lean
+    ├── lake-manifest.json
     ├── U3Galois.lean
     └── U3Galois/
-        ├── FiniteFields.lean         # Verified F_81 & F_64 arithmetic, Frob, Hilbert 90, norm surjectivity, cube roots
-        ├── TauInvolution.lean        # Matrix identities and abstract semilinear argument
+        ├── Building.lean             # Rank-2 rational Tits building in homogeneous coordinates
+        ├── SteinbergCycles.lean      # Steinberg module as finite 1-cycles on the building
+        ├── ModularSymbols.lean       # Apartments, signed permutations, 3-term relation, subdivision
+        ├── TauInvolution.lean        # Matrix identities for tau_N and abstract semilinear argument
+        ├── RationalTau.lean          # Building duality and tau_N^2 = id on GL_3(Q)
+        ├── HeckeCosets.lean          # Congruence double-coset equivalence and tau_N bijection
+        ├── FiniteHeckeCosets.lean    # Explicit finite right-coset representatives for T(p,1), T(p,p)
+        ├── GlobalHecke.lean          # Twisted Steinberg coinvariants, Theorem 3.1, and Corollary 3.2
+        ├── BykovskiiBridge.lean      # Universal property of Bykovskii presentation <-> coinvariants
+        ├── ProjectiveRows.lean       # Left transversal for Gamma_0(N) via projective bottom rows
+        ├── AshRudolph.lean           # Soundness of Ash-Rudolph reduction witnesses & Hecke/tau formulas
+        ├── AshRudolphExistence.lean  # Strong-induction proof of existence/termination of reduction
+        ├── CertificateCoordinates.lean # Agreement of executable cosetAndChi with transversal normalization
+        ├── CertifiedEvaluation.lean  # Sound certificate evaluation and Hecke action on reduced symbols
+        ├── DualHeckeBridge.lean      # Dual intertwining and geometric Corollary 3.2
+        ├── CoordinateRank.lean       # Kernel proof that an invertible (n x n) minor cuts out a 1D eigenline
+        ├── SparseElimination.lean    # Verified sparse elimination over F_64
+        ├── HeckeAtThree.lean         # Kernel proof of completeness/distinctness for p=3 cosets at N=223
+        ├── CertificateLevel223.lean  # Concrete cosetAndChi normalization at level 223
+        ├── Level223.lean             # Full 41-coordinate dual isomorphism at level 223
+        ├── Level223Geometry.lean     # Bridge from Level223 coordinates to geometric dual
+        ├── GeometricMatrices223.lean # Checked Ash-Rudolph replay of T(3,1) and T(3,3) at level 223
+        ├── Eigenspace223.lean        # Geometric 1D eigenline, tau_223 line, and corollary32_level223
+        ├── Matrix3Field.lean         # 3x3 matrix algebra over arbitrary Lean.Grind.Field
+        ├── Hermitian3.lean           # Invariant Hermitian forms (char-2 safe) and InPSU <-> NormCube
+        ├── Orthonormal3.lean         # Characteristic-free Hermitian Gram-Schmidt in dimension 3
+        ├── CoefficientDescent.lean   # Cyclic cocycle normalization and fixed-field model
+        ├── Descent42.lean            # Unitary model construction from Frobenius compatibility
+        ├── Proposition42.lean        # Full matrix argument of Proposition 4.2
+        ├── FiniteFields.lean         # Kernel-checked F_81 and F_64 arithmetic, Hilbert 90, norm, cube roots
+        ├── DescentFiniteFields.lean  # Field instances for F_64 and F_81 and Proposition 4.2 specializations
         ├── GroupTheory.lean          # Divisibility checks on explicit lists of subgroup orders
         ├── CompanionCerts.lean       # All 16 companion-matrix orders & explicit Hermitian forms
         ├── DualCertificates.lean     # All 4 d x d matrices: A*A^(q)=I_d, intertwining, and R*R^-1=I_{d-1}
@@ -73,9 +123,10 @@ gives the separate published comparisons.
 
 ```bash
 python3 scripts/verify_certificates.py
+python3 scripts/check_paper_tables.py
 ```
 
-The fast script checks the character, the dual covector on the relations, and the involution and dual Hecke action at the distinguished prime on the listed basis and sampled generators. It verifies the one-dimensional joint eigenspace for the supplied matrices using an explicit rank witness. It also checks the companion orders, Hermitian forms and numerical conditions used in the group-theoretic argument. Use the reconstruction command above to check the quotient basis and the provenance of the supplied matrices.
+The fast scripts check the character, the dual covector on the relations, and the involution and dual Hecke action at the distinguished prime on the listed basis and sampled generators. They verify the one-dimensional joint eigenspace for the supplied matrices using an explicit rank witness, check the companion orders, Hermitian forms and numerical conditions used in the group-theoretic argument, and cross-check every entry of Tables 1–3 and §5.3 of [`paper/u3_galois.tex`](paper/u3_galois.tex) (and [`paper/u3_galois.pdf`](paper/u3_galois.pdf)) against `certificates/*.json`. Use the reconstruction command above to check the quotient basis and the provenance of the supplied matrices.
 
 ### 2. SageMath matrix and polynomial checks
 
@@ -83,14 +134,7 @@ The fast script checks the character, the dual covector on the relations, and th
 sage scripts/verify_sage.sage
 ```
 
-### 3. Magma matrix and polynomial checks
-
-```bash
-python3 scripts/json_to_magma.py > /tmp/u3_certs.m
-magma /tmp/u3_certs.m scripts/verify_magma.m
-```
-
-### 4. Lean 4 certificate checks
+### 3. Lean 4 certificate checks
 
 ```bash
 cd lean4
@@ -109,7 +153,7 @@ At level $223$, `U3Galois.Level223.full_dual_coordinates` proves that any assign
 
 `U3Galois.HeckeAtThree.firstAt3` and `secondAt3` prove completeness of the exact representative lists at level $223$ and $p=3$. The checked reduction recovers both $41\times41$ matrices, and `U3Galois.Bykovskii.geometric_eigenline223` proves that the stored covector spans the full eigenspace of the first operator. The global conclusion of Corollary 3.2 at this level has the remaining commutation premise `CommutesAtThree223`.
 
-### 5. LaTeX manuscript compilation
+### 4. LaTeX manuscript compilation
 
 ```bash
 cd paper

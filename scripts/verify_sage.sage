@@ -8,7 +8,7 @@ Run with:
     sage scripts/verify_sage.sage
 """
 import json, os, sys
-from sage.all import GF, PolynomialRing, Matrix, vector, identity_matrix, gcd
+from sage.all import GF, PolynomialRing, Matrix, vector, identity_matrix
 
 
 def build_sage_field_map(size):
@@ -27,7 +27,7 @@ def build_sage_field_map(size):
         K = GF(64, name='a', modulus=t**6 + t + 1)
         a = K.gen()
         # Bitmask sum b_i * 2^i -> sum b_i * a^i
-        i2k = [sum(((x >> i) & 1) * a**i for i in range(6)) for x in range(64)]
+        i2k = [sum((((x >> i) & 1) * a**i for i in range(6)), K(0)) for x in range(64)]
         return K, i2k, 8
     raise ValueError(size)
 
@@ -98,7 +98,7 @@ def verify_cert_sage(path):
         t2 = bp / K(p) if K.characteristic() == 3 else bp
         P = X**3 - t1 * X**2 + t2 * X - d_det
         C = Matrix(K, [[i2k[x] for x in row] for row in hd["companion_matrix"]])
-        assert C.charpoly('X') == P
+        assert Rx(C.charpoly('X')) == P
         # Native projective order of C:
         pord = next(m for m in range(1, 735) if (C**m).is_scalar())
         assert pord == hd["proj_order"]
@@ -112,7 +112,11 @@ def verify_cert_sage(path):
     return grp, orders
 
 
-cert_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "certificates")
+try:
+    _script_path = os.path.abspath(__file__)
+except NameError:
+    _script_path = os.path.abspath(sys.argv[0]) if sys.argv and sys.argv[0] else os.path.join(os.getcwd(), "scripts", "verify_sage.sage")
+cert_dir = os.path.join(os.path.dirname(os.path.dirname(_script_path)), "certificates")
 u39 = []
 for fn in ["u3_9_N181_class1.json", "u3_9_N181_class2.json", "u3_9_N281_class1.json", "u3_8_N223_class1.json"]:
     grp, ords = verify_cert_sage(os.path.join(cert_dir, fn))

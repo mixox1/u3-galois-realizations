@@ -1,0 +1,130 @@
+name: Verify Certificates, Paper Tables, Benchmarks, SageMath & Lean 4
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python-and-audit:
+    name: Certificates, Paper Tables, Benchmarks & Static Lean Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pdftotext for PDF table sync check
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
+      - name: Verify JSON certificates (zero-solver checker)
+        run: python3 scripts/verify_certificates.py
+
+      - name: Cross-check LaTeX/PDF Tables 1–3 against JSON certificates
+        run: python3 scripts/check_paper_tables.py
+
+      - name: Run published GL_3 modular-symbol benchmarks (quick suite)
+        run: python3 scripts/benchmark_published.py --quick
+
+      - name: Static Lean 4 audit (zero custom axiom, sorry, opaque, partial, unsafe, implemented_by)
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          def strip_lean_comments(src: str) -> str:
+              out = []
+              i, n, depth = 0, len(src), 0
+              in_str = False
+              while i < n:
+                  if depth == 0 and not in_str and src[i:i+2] == "--":
+                      j = src.find("\n", i)
+                      if j == -1:
+                          break
+                      out.append("\n")
+                      i = j + 1
+                  elif not in_str and src[i:i+2] == "/-":
+                      depth += 1
+                      i += 2
+                  elif depth > 0 and src[i:i+2] == "-/":
+                      depth -= 1
+                      i += 2
+                  elif depth > 0:
+                      if src[i] == "\n":
+                          out.append("\n")
+                      i += 1
+                  elif src[i] == '"' and (i == 0 or src[i-1] != '\\'):
+                      in_str = not in_str
+                      out.append(src[i])
+                      i += 1
+                  else:
+                      out.append(src[i])
+                      i += 1
+              return "".join(out)
+
+          forbidden = re.compile(
+              r"(?:^|\s)(axiom|opaque|sorry|admit|partial|unsafe)(?:\s|$)|@\[[^\]]*implemented_by"
+          )
+          lean_files = sorted(pathlib.Path("lean4").rglob("*.lean"))
+          lean_files = [p for p in lean_files if ".lake" not in p.parts]
+          assert lean_files, "No Lean files found"
+
+          hits = []
+          for p in lean_files:
+              cleaned = strip_lean_comments(p.read_text(encoding="utf-8"))
+              for lineno, line in enumerate(cleaned.splitlines(), 1):
+                  if line.lstrip().startswith("#print axioms"):
+                      continue
+                  if forbidden.search(line):
+                      hits.append(f"{p}:{lineno}: {line.strip()}")
+
+          if hits:
+              print("FORBIDDEN LEAN CONSTRUCTS FOUND:")
+              for h in hits:
+                  print(" ", h)
+              sys.exit(1)
+
+          print(f"[PASS] Static Lean audit clean across {len(lean_files)} files (0 axiom/opaque/sorry/admit/partial/unsafe/implemented_by).")
+          PY
+
+  lean4-build:
+    name: Lean 4 Build & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Lean 4 build artifacts
+        uses: actions/cache@v4
+        with:
+          path: lean4/.lake/build
+          key: lean4-${{ runner.os }}-${{ hashFiles('lean4/lean-toolchain', 'lean4/lakefile.lean', 'lean4/U3Galois.lean', 'lean4/U3Galois/*.lean') }}
+          restore-keys: |
+            lean4-${{ runner.os }}-
+
+      - name: Build Lean 4 package and emit #print axioms
+        working-directory: lean4
+        run: |
+          lean --version
+          lake build
+
+  sagemath-verify:
+    name: SageMath Native Matrix & Polynomial Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run scripts/verify_sage.sage in official sagemath/sagemath container
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/work:ro" sagemath/sagemath:latest \
+            bash -c 'cp -r /work /tmp/repo && cd /tmp/repo && sage --version && sage scripts/verify_sage.sage'

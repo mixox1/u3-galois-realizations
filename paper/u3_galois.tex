@@ -246,9 +246,12 @@ yields a canonical isomorphism
 \[
   H^3(X_{K^{(r)}}, \F_\ell) \otimes_{\F_\ell} \F_{q^2}
   \;\xrightarrow{\;\sim\;}\;
-  H_0\Bigl(\GL_3(\Q),\; \St_3 \otimes_\Z \F_{q^2}\bigl[\GL_3(\A_f)/K^{(r)}\bigr]\Bigr),
+  H_0\Bigl(\GL_3(\Q),\; \St_3 \otimes_\Z \F_{q^2}\bigl[\GL_3(\A_f)/K^{(r)}\bigr]\Bigr).
 \]
-Let $\T^{rN}$ be the abstract spherical Hecke algebra away from $\{r,N\}$. For a good
+Because the right actions of $K_0(N)$ and of the spherical Hecke correspondences act purely
+on the finite adelic factor $\GL_3(\A_f)$ and leave the archimedean factor $D$ unchanged,
+they preserve this global orientation across all $\frac{1}{2}(N-1)(r-1)$ connected components
+of $X_{K^{(r)}}$. Let $\T^{rN}$ be the abstract spherical Hecke algebra away from $\{r,N\}$. For a good
 adelic double coset $K^{(r)}sK^{(r)}$, write $\pi_1$ and $\pi_s$ for the maps from the
 level $K^{(r)}\cap s K^{(r)}s^{-1}$ given by $[x]\mapsto[x]$ and $[x]\mapsto[xs]$.
 The convolution action on cohomology is $\operatorname{Tr}_{\pi_1}\pi_s^*$, which on functions
@@ -479,8 +482,13 @@ eigenvalues $(a_{p_0}, b_{p_0})$ satisfying $b_{p_0} = \chi(p_0)^{-1} a_{p_0}^q$
 \end{corollary}
 
 \begin{proof}
-Because the spherical Hecke algebra $\T^N$ is commutative, every $T(p,1), T(p,p)$ stabilizes
-the $1$-dimensional eigenspace $\F_{q^2}\cdot v$, giving (1). By \eqref{eq:intertwine},
+Under the adelic identification
+$H_0(\Gamma_0(N), \St_3 \otimes \F_{q^2}(\chi)) \cong H_0(\GL_3(\Q), \St_3 \otimes_\Z V_\psi)$
+of Section~\ref{sec:bridge}, the spherical Hecke algebra
+$\T^N = \bigotimes'_{p \nmid N} \mathcal{H}(\GL_3(\Q_p), \GL_3(\Z_p))$ acts componentwise and
+is commutative (equivalently, any two operators away from $N$ act through the surjection
+$\pi_r$ for a choice of auxiliary prime $r \ge 5$ avoiding both). Consequently, every
+$T(p,1), T(p,p)$ ($p \nmid N$) stabilizes the $1$-dimensional eigenspace $\F_{q^2}\cdot v$, giving (1). By \eqref{eq:intertwine},
 $T(p_0,p_0)(\tilde\tau_N v) = \chi(p_0)^{-1} a_{p_0}^q (\tilde\tau_N v) = b_{p_0}(\tilde\tau_N v)$,
 and similarly
 $T(p_0,1)(\tilde\tau_N v) = \chi(p_0)^{-1} b_{p_0}^q (\tilde\tau_N v) =
@@ -797,15 +805,18 @@ full quotient. A nonzero primal eigenvector and an invertible
 $(d-1)\times(d-1)$ submatrix of the stacked eigenvalue equations give
 the lower and upper bounds for the eigenspace dimension.
 By Corollary~\ref{cor:unitary},
-$b_p = \chi_{10}(p)^{-1} a_p^9$ for all $p \nmid 3N$. Proposition~\ref{prop:bridge} yields
-$\bar\rho_0 : G_{\Q, \{3, N\}} \to \GL_3(\overline{\F}_3)$ with Frobenius characteristic
+$b_p = \chi_{10}(p)^{-1} a_p^9$ for all $p \nmid 3N_i$ ($N_1 = N_2 = 181$, $N_3 = 281$).
+Proposition~\ref{prop:bridge} (after twisting by $\chi_{\mathrm{cyc}}^{-1}$) yields
+$\bar\rho_{0,i} : G_{\Q, \{3, N_i\}} \to \GL_3(\overline{\F}_3)$ with Frobenius characteristic
 polynomials \eqref{eq:Pp}. Since $73 \nmid 2\cdot 181\cdot 180$ and
 $73 \nmid 2\cdot 281\cdot 280$, Proposition~\ref{prop:irred} proves absolute irreducibility.
 Proposition~\ref{prop:unitary_descent} (with $\gcd(3, 10) = 1$) places
-$\mathbb{P}\bar\rho_0(G_{\Q, \{3, N\}}) \subseteq U_3(9)$. Each class exhibits an element
+$\mathbb{P}\bar\rho_{0,i}(G_{\Q, \{3, N_i\}}) \subseteq U_3(9)$. Each class exhibits an element
 of projective order $73$ and one of projective order $80$ whose polynomial has three
-distinct roots in $\F_{81}$. The latter primes are $11$, $23$ and $37$ for $K_1$, $K_2$ and $K_3$,
+distinct roots in $\F_{81}$. The latter primes are $11$, $23$ and $37$ for $i = 1, 2, 3$,
 respectively. Since $80\nmid219$, Proposition~\ref{prop:surj}(1) gives surjectivity.
+Setting $K_i := \overline{\Q}^{\,\ker(\mathbb{P}\bar\rho_{0,i})}$ for $i\in\{1,2,3\}$
+yields Galois extensions $K_i/\Q$, unramified outside $\{3,N_i\}$, with $\Gal(K_i/\Q)\cong U_3(9)$.
 At $p=2,13$ the six polynomials are separable and give the order pairs
 $(73,73)$, $(73,20)$ and $(16,73)$. Proposition~\ref{prop:surj}(3) now yields
 $\Gal(K_1K_2K_3/\Q)\cong U_3(9)^3$.
@@ -823,7 +834,9 @@ Proposition~\ref{prop:unitary_descent}(2) places
 $\mathbb{P}\bar\rho(G_{\Q, \{2, 223\}}) \subseteq \PSU_3(\F_8) = U_3(8)$. The eigenclass
 exhibits order $19$ at $p = 3$ and three-distinct-root elements of orders $21$ ($p = 5$) and
 $9$ ($p = 13$), neither dividing $57$; Proposition~\ref{prop:surj}(2) yields
-$\mathbb{P}\bar\rho(G_{\Q, \{2, 223\}}) = U_3(8)$.
+$\mathbb{P}\bar\rho(G_{\Q, \{2, 223\}}) = U_3(8)$. Defining
+$L := \overline{\Q}^{\,\ker(\mathbb{P}\bar\rho)}$ gives a Galois extension $L/\Q$,
+unramified outside $\{2,223\}$, with $\Gal(L/\Q) \cong U_3(8)$.
 \end{proof}
 
 \subsection{Verification of the computations}
@@ -868,8 +881,8 @@ The geometric proof uses core Lean, and the finite certificate checks use
 \texttt{native\_decide}. The output of \texttt{\#print axioms} records their
 respective dependencies. The identification with the computational Bykovskii
 presentation, the attachment of Galois representations, and the group
-classification use the results cited above. The SageMath and Magma scripts
-check supplied matrices and polynomials.
+classification use the results cited above. The SageMath script checks supplied
+matrices and polynomials.
 
 For Proposition~\ref{prop:unitary_descent}, Lean proves the matrix descent
 argument. It normalizes the coefficient-field cocycle, constructs a single
@@ -906,9 +919,9 @@ classification for $\Sp_6$ \cite{Arthur2013}.
 The stabilization of M\oe glin and Waldspurger uses the twisted weighted fundamental
 lemma \cite{MoeglinWaldspurger2016}. Atobe and coauthors identify that lemma as the
 remaining input to their completion of the classification
-\cite[\S0.4]{AGIKMS2024}. In \cite[\S1.14]{HalleckDube2026}, Halleck-Dub\'e derives
-the twisted lemma in sufficiently large residue characteristic and explains why
-this range suffices for global stabilization. Theorems~\ref{thm:U3_9} and
+\cite[\S0.4]{AGIKMS2024}. In \cite[\S1.14]{HalleckDube2026} (preprint, November 2026, pending peer review),
+Halleck-Dub\'e derives the twisted lemma in sufficiently large residue characteristic
+and explains why this range suffices for global stabilization. Theorems~\ref{thm:U3_9} and
 \ref{thm:U3_8} are stated with the automorphic input explicit.
 
 A regular algebraic cuspidal lift of one of these eigensystems would give
@@ -923,6 +936,26 @@ The natural four-dimensional representation of the Suzuki group $\Sz(32)$ lies
 in $\Sp_4(\F_{32})$ \cite{Suzuki1962}. This suggests looking at mod-$2$ cohomology of congruence
 subgroups of $\GSp_4$ and asking whether the graph-field symmetry of the Suzuki
 group has an analogue on the corresponding Hecke modules.
+
+\section*{Disclosure of AI assistance}
+The theoretical constructions in this manuscript (including the semilinear
+involution bridge of Section~\ref{sec:tau} and the characteristic-free unitary
+descent of Section~\ref{sec:galois}), the modular-symbol computations, the
+Lean~4 formalization, and the exposition were developed primarily using large
+language models and AI coding agents under the author's problem formulation,
+direction, and iterative adversarial auditing.
+
+Accordingly, no claim in this paper should be trusted on the basis of AI
+generation alone: every computation is independently reproduced by standalone
+scripts and benchmarked against published $\GL_3$ tables as described in
+Section~\ref{sec:verification}, and the core algebraic and geometric arguments
+of Theorem~\ref{thm:tau}, Corollary~\ref{cor:unitary}, and
+Proposition~\ref{prop:unitary_descent} are verified by the Lean~4 kernel without
+custom axioms or \texttt{sorry} (with finite certificate checks using
+\texttt{native\_decide} and cross-checked outside Lean). The author takes
+responsibility for assembling, testing, and releasing this work, and
+particularly welcomes expert review of the non-formalized cohomological and
+automorphic steps in Sections~\ref{sec:bridge} and \ref{sec:dependencies}.
 
 %% =============================================================================
 \begin{thebibliography}{99}

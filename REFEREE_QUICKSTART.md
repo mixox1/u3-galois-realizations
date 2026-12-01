@@ -1,0 +1,57 @@
+# Referee & Specialist Quickstart (5-Minute Audit)
+
+This guide is designed so a specialist can verify the mathematical and computational claims in **under 5 minutes** without reading the full Lean codebase (~10,500 lines) or re-running multi-minute linear algebra first.
+
+---
+
+## Step 1 — 30 Seconds: Verify All Four Certificates & Paper Tables (Pure Python 3, Zero Dependencies)
+
+```bash
+python3 scripts/verify_certificates.py
+python3 scripts/check_paper_tables.py
+```
+
+What this checks without any Gaussian elimination:
+- **Zero-solver certificate verification (`verify_certificates.py`):** character tables, dual covectors vanishing on all three-term relations, $\tilde\tau_N$ and dual Hecke action at the distinguished prime $p_0$, explicit $(d-1)\times(d-1)$ inverse minors witnessing $\dim = 1$ for every joint eigenspace, companion-matrix projective orders, explicit invariant Hermitian forms, and Kronecker–Weber / maximal-subgroup divisibility bounds.
+- **Paper-to-certificate sync (`check_paper_tables.py`):** parses Tables 1, 2, 3, primitive roots, and §5.3 involution eigenvalues directly from [`paper/u3_galois.tex`](paper/u3_galois.tex) (and verifies text sync with [`paper/u3_galois.pdf`](paper/u3_galois.pdf)) against `certificates/*.json` (151 assertions).
+
+---
+
+## Step 2 — 1 Minute: Sanity-Check Our Hecke Normalization Against Published Literature
+
+```bash
+python3 scripts/benchmark_published.py --quick
+```
+
+Reproduces **27 checks across 20 published $\mathrm{GL}_3$ modular-symbol levels** from van Geemen–van der Kallen–Top–Verberkmoes (1997), Ash–Doud–Pollack (2002), De Witt–Doud (2013), and Ash–Pollack–Soares (2004), plus two boundary-flag character-sign controls verifying the sign convention on $\chi(\gamma_{33})$ (details in [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md)).
+
+*(Optional full independent reconstruction from scratch — several minutes:)*
+```bash
+python3 benchmarks/independent.py          # independent sparse quotient + Hecke matrices
+python3 scripts/export_certificates.py --check
+```
+
+---
+
+## Step 3 — 2 Minutes: Audit the Lean 4 Proof Boundary (De Bruijn Checklist)
+
+You do **not** need to read all 36 Lean modules. Open [`lean4/AUDIT_SUMMARY.md`](lean4/AUDIT_SUMMARY.md) (1 page):
+- Inspect only the **5 flagship theorem statements** (`global_semilinear_hecke_intertwining`, `eigenvalue_symmetry`, `proposition42`, `unitary_descent_q8` / `unitary_descent_q9`, `corollary32_level223`) and their `#print axioms` output.
+- Inspect only the **8 core `structure`/`def` definitions** (~75 lines total) listed with exact file/line links to confirm the formal objects match the manuscript.
+- Optional local build (`leanprover/lean4:v4.37.0-rc1`, zero external Lean deps):
+  ```bash
+  cd lean4 && lake build
+  ```
+  Or inspect the public CI log from [`.github/workflows/verify.yml`](.github/workflows/verify.yml).
+
+---
+
+## Step 4 — 2 Minutes: Read the Core Mathematical Arguments in the Manuscript
+
+Open [`paper/u3_galois.pdf`](paper/u3_galois.pdf) (12 pages):
+1. **Section 2 (pp. 2–4):** Adelic transfer from $H_0(\Gamma_0(N), \mathrm{St}_3 \otimes \mathbb{F}_{q^2}(\chi))$ to $H^3(X_{K^{(r)}}, \mathbb{F}_\ell)$ via Borel–Serre duality and an auxiliary torsion-free prime $r \ge 5$, followed by Scholze's Galois attachment (Proposition 2.1).
+2. **Section 3 (pp. 4–6):** The semilinear involution $\tilde\tau_N$ on $\mathrm{St}_3$, exact intertwining $\tilde\tau_N \circ T(p,1) = \chi(p)\,T(p,p) \circ \tilde\tau_N$ (Theorem 3.1), and global eigenvalue symmetry $b_p = \chi(p)^{-1} a_p^q$ for all $p \nmid N$ from a single $1$-dimensional joint eigenspace at $p_0$ (Corollary 3.2).
+3. **Section 4 (pp. 6–8):** Kronecker–Weber irreducibility (Proposition 4.1), characteristic-free descent to $\mathrm{GU}_3(\mathbb{F}_q)$ and $\mathrm{PSU}_3(\mathbb{F}_q)$ including $\ell = 2$ (Proposition 4.2), and surjectivity / linear disjointness (Proposition 4.3).
+4. **Section 6 (pp. 10–11):** Explicit discussion of the automorphic input (Scholze 2015, Remark 5.4.6 / Arthur endoscopy, and the status of Halleck-Dubé's November 2026 preprint on the twisted weighted fundamental lemma).
+
+*(Optional local SageMath cross-check if SageMath is installed: `sage scripts/verify_sage.sage` — also executed automatically in CI via [`.github/workflows/verify.yml`](.github/workflows/verify.yml).)*
