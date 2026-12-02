@@ -13,7 +13,8 @@
 \hypersetup{
   colorlinks=true,
   allcolors=linkblue,
-  pdftitle={Realizing U3(8), U3(9) and the cube of U3(9) over Q via modular symbols in characteristics 2 and 3}
+  pdftitle={Realizing U3(8), U3(9) and the cube of U3(9) over Q via modular symbols in characteristics 2 and 3},
+  pdfauthor={Volodymyr Shestakov}
 }
 \raggedbottom
 
@@ -69,8 +70,10 @@
 \title[Unitary Galois groups from modular symbols]
   {Realizing $U_3(8)$, $U_3(9)$ and $U_3(9)^3$ over $\Q$ via modular symbols in characteristics $2$ and $3$}
 
-\author{}
+\author{Volodymyr Shestakov}
 \date{December 2, 2026}
+\subjclass[2020]{Primary 12F12; Secondary 11F75, 11F80, 20D06}
+\keywords{inverse Galois problem, unitary group, Galois representation, torsion cohomology, Steinberg module, Hecke operator, Lean 4}
 
 \begin{document}
 
@@ -146,6 +149,20 @@ $H_0(\Gamma_0(223), \St_3 \otimes \F_{64}(\chi_3))$.
 \begin{remark}[Automorphic input]
 The use of Scholze's theorem over $\Q$ is the automorphic input to both realizations.
 Section~\ref{sec:dependencies} describes its dependence on endoscopic classification.
+\end{remark}
+
+\begin{remark}[Note added, December 2, 2026]
+While this manuscript was being finalized, an independent preprint by T.~Shaska
+\cite{ShaskaU38U39} appeared on Zenodo on the same date, realizing $U_3(8)$ and
+$U_3(9)^3$ (and $U_3(8)\times U_3(9)^3$) from the same minimal prime levels
+$N = 223, 181, 281$ via a closely related duality-and-Frobenius mechanism, and
+additionally establishing that the four eigenclasses are torsion classes not
+lifting to $W_2(\F_{q^2})$. Our proof and computations were obtained
+independently (with repository history from November 30, 2026), use a different
+auxiliary-level bridge and constructive characteristic-$2$ descent, and
+additionally provide a zero-dependency Lean~4 formalization; both independent
+computations agree completely on all three space dimensions and on all four
+eigenclasses.
 \end{remark}
 
 %% =============================================================================
@@ -991,7 +1008,8 @@ another route to the Galois representation via Harris--Lan--Taylor--Thorne
 characteristic zero is already known at prime levels $53$, $61$, $79$, $89$
 and $223$ \cite[Remark~3.1]{vanGeemen1997}. The lifting question here concerns
 the particular residual eigensystems with nebentypus in Tables~\ref{tab:u39}
-and \ref{tab:u38}.
+and \ref{tab:u38} (see \cite[Remark~6.3]{ShaskaU38U39} for non-lifting to
+$W_2(\F_{q^2})$ at the same level, character, and trivial weight).
 
 The natural four-dimensional representation of the Suzuki group $\Sz(32)$ lies
 in $\Sp_4(\F_{32})$ \cite{Suzuki1962}. This suggests looking at mod-$2$ cohomology of congruence
@@ -1002,7 +1020,8 @@ group has an analogue on the corresponding Hecke modules.
 All verification scripts, modular-symbol solvers, JSON certificates, benchmark
 tables, and the zero-dependency Lean~4 package accompanying this manuscript
 (release \texttt{v1.1.0}, indexed by \texttt{VERSION} and \texttt{SHA256SUMS.txt})
-are archived at \href{https://github.com/mixox1/u3-galois-realizations}{\texttt{https://github.com/mixox1/u3-galois-realizations}}.
+are archived at
+\url{https://github.com/mixox1/u3-galois-realizations/releases/tag/v1.1.0}.
 
 \section*{Disclosure of AI assistance}
 Large language models and AI coding agents (Google Gemini and OpenAI Codex)
@@ -1146,6 +1165,10 @@ T.~Shaska, \emph{The unitary group $U_3(4)$ as a Galois group over $\Q$},
 T.~Shaska, \emph{Realization of $L_3(8)$ as a Galois group over $\Q$},
 I-AIMS preprint 2026.0046 (24 November 2026), \doi{10.5281/zenodo.24498549};
 \href{https://arxiv.org/abs/2612.00708v1}{arXiv:2612.00708v1}, 1 December 2026.
+
+\bibitem{ShaskaU38U39}
+T.~Shaska, \emph{Galois realizations of $U_3(8)$ and $U_3(9)$ over $\Q$},
+I-AIMS preprint 2026.0048v1 (2 December 2026), \doi{10.5281/zenodo.24734178}.
 
 \bibitem{Suzuki1962}
 M.~Suzuki, \emph{On a class of doubly transitive groups},

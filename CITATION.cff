@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Realizing U_3(8), U_3(9) and U_3(9)^3 over Q via modular symbols in characteristics 2 and 3"
+message: "If you use this manuscript, computational certificates, or Lean 4 formalization, please cite it as below."
+type: software
+authors:
+  - family-names: Shestakov
+    given-names: Volodymyr
+version: "1.1.0"
+date-released: "2026-12-02"
+repository-code: "https://github.com/mixox1/u3-galois-realizations"
+url: "https://github.com/mixox1/u3-galois-realizations/releases/tag/v1.1.0"
+license: MIT
+keywords:
+  - inverse Galois problem
+  - unitary groups
+  - modular symbols
+  - Galois representations
+  - torsion cohomology
+  - Steinberg module
+  - Lean 4

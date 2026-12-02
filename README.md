@@ -32,6 +32,8 @@ python3 benchmarks/independent.py
 
 ```text
 u3-galois-realizations/
+├── LICENSE                           # MIT (code & Lean 4) + CC BY 4.0 (manuscript & certificates)
+├── CITATION.cff                      # Citation metadata for GitHub and Zenodo
 ├── VERSION                           # Release version identifier (v1.1.0)
 ├── SHA256SUMS.txt                    # SHA-256 checksums for all tracked files
 ├── REFEREE_QUICKSTART.md             # 5-minute specialist audit ladder

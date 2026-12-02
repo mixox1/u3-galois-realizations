@@ -51,9 +51,9 @@ You do **not** need to read all 36 Lean modules. Open [`lean4/AUDIT_SUMMARY.md`]
 ## Step 4 — 2 Minutes: Read the Core Mathematical Arguments in the Manuscript
 
 Open [`paper/u3_galois.pdf`](paper/u3_galois.pdf) (13 pages):
-1. **Section 2 (pp. 2–4):** Adelic transfer from $`H_0(\Gamma_0(N), \mathrm{St}_3 \otimes \mathbb{F}_{q^2}(\chi))`$ to $`H^3(X_{K^{(r)}}, \mathbb{F}_\ell)`$ via Borel–Serre duality and an auxiliary torsion-free prime $`r \ge 5`$, followed by Scholze's Galois attachment (Proposition 2.1).
-2. **Section 3 (pp. 5–6):** The semilinear involution $`\tilde\tau_N`$ on $`\mathrm{St}_3`$, exact intertwining $`\tilde\tau_N \circ T(p,1) = \chi(p)\,T(p,p) \circ \tilde\tau_N`$ (Theorem 3.1), and global eigenvalue symmetry $`b_p = \chi(p)^{-1} a_p^q`$ for all $`p \nmid N`$ from a single 1-dimensional joint eigenspace at $`p_0`$ (Corollary 3.2).
-3. **Section 4 (pp. 6–8):** Kronecker–Weber irreducibility (Proposition 4.1), characteristic-free descent to $`\mathrm{GU}_3(\mathbb{F}_q)`$ and $`\mathrm{PSU}_3(\mathbb{F}_q)`$ including $`\ell = 2`$ (Proposition 4.2), and surjectivity / linear disjointness (Proposition 4.3).
-4. **Section 6 (pp. 11–12):** Explicit discussion of the automorphic input (Scholze 2015, Remark 5.4.6 / Arthur endoscopy, and the status of Halleck-Dubé's November 2026 preprint on the twisted weighted fundamental lemma).
+1. **Section 2 (pp. 2–5):** Adelic transfer from $`H_0(\Gamma_0(N), \mathrm{St}_3 \otimes \mathbb{F}_{q^2}(\chi))`$ to $`H^3(X_{K^{(r)}}, \mathbb{F}_\ell)`$ via Borel–Serre duality and an auxiliary torsion-free prime $`r \ge 5`$, followed by Scholze's Galois attachment (Proposition 2.1).
+2. **Section 3 (pp. 5–7):** The semilinear involution $`\tilde\tau_N`$ on $`\mathrm{St}_3`$, exact intertwining $`\tilde\tau_N \circ T(p,1) = \chi(p)\,T(p,p) \circ \tilde\tau_N`$ (Theorem 3.1), and global eigenvalue symmetry $`b_p = \chi(p)^{-1} a_p^q`$ for all $`p \nmid N`$ from a single 1-dimensional joint eigenspace at $`p_0`$ (Corollary 3.2).
+3. **Section 4 (pp. 7–9):** Kronecker–Weber irreducibility (Proposition 4.1), characteristic-free descent to $`\mathrm{GU}_3(\mathbb{F}_q)`$ and $`\mathrm{PSU}_3(\mathbb{F}_q)`$ including $`\ell = 2`$ (Proposition 4.2), and surjectivity / linear disjointness (Proposition 4.3).
+4. **Section 6 (p. 12):** Explicit discussion of the automorphic input (Scholze 2015, Remark 5.4.6 / Arthur endoscopy, and the status of Halleck-Dubé's November 2026 preprint on the twisted weighted fundamental lemma).
 
 *(Optional local SageMath cross-check if SageMath is installed: `sage scripts/verify_sage.sage` — also executed automatically in CI via [`.github/workflows/verify.yml`](.github/workflows/verify.yml).)*
