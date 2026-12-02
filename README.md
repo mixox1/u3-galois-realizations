@@ -1,6 +1,6 @@
 # Realizing $`U_3(9)`$, $`U_3(9)^3`$, and $`U_3(8)`$ over $`\mathbb{Q}`$
 
-The [manuscript](paper/u3_galois.pdf) establishes the following realizations under the automorphic input stated in Theorems 1.1–1.2.
+The [manuscript](paper/u3_galois.pdf) ([Zenodo DOI: 10.5281/zenodo.24760641](https://doi.org/10.5281/zenodo.24760641)) establishes the following realizations under the automorphic input stated in Theorems 1.1–1.2.
 
 - $`U_3(9) = \mathrm{PSU}_3(\mathbb{F}_9)`$ (order 42,573,600) — **three pairwise non-isomorphic realizations** over $`\mathbb{Q}`$, unramified outside $`\lbrace 3, 181\rbrace`$ (two classes on $`\Gamma_0(181, \chi_{10})`$) and $`\lbrace 3, 281\rbrace`$ (one class on $`\Gamma_0(281, \chi_{10})`$), whose compositum realizes $`U_3(9)^3`$ over $`\mathbb{Q}`$.
 - $`U_3(8) = \mathrm{PSU}_3(\mathbb{F}_8)`$ (order 5,515,776) — realized over $`\mathbb{Q}`$, unramified outside $`\lbrace 2, 223\rbrace`$ (on $`\Gamma_0(223, \chi_3)`$).
