@@ -15,6 +15,12 @@ import os
 import time
 from math import gcd
 
+if not __debug__:
+    raise SystemExit(
+        "Refusing to run verify_certificates.py with Python optimization (-O / PYTHONOPTIMIZE), "
+        "which disables assert statements."
+    )
+
 
 def build_field(size):
     if size == 81:

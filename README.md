@@ -113,9 +113,9 @@ This reconstructs the quotient using the three-term relations on all projective 
 
 For a second verification of the full quotient and the matrix coordinates, run
 `python3 benchmarks/independent.py`. It prints the relation ranks and checks the
-listed basis, all recorded Hecke matrices and the joint eigenspaces. Use
-`--level 281` to run just that level. The [benchmark guide](benchmarks/README.md)
-gives the separate published comparisons.
+listed basis, the semilinear involution, all recorded Hecke matrices and the
+joint eigenspaces. Use `--level 281` to run just that level. The
+[benchmark guide](benchmarks/README.md) gives the separate published comparisons.
 
 ## Checking the supplied certificates
 
@@ -123,10 +123,10 @@ gives the separate published comparisons.
 
 ```bash
 python3 scripts/verify_certificates.py
-python3 scripts/check_paper_tables.py
+python3 scripts/check_paper_tables.py --self-test
 ```
 
-The fast scripts check the character, the dual covector on the relations, and the involution and dual Hecke action at the distinguished prime on the listed basis and sampled generators. They verify the one-dimensional joint eigenspace for the supplied matrices using an explicit rank witness, check the companion orders, Hermitian forms and numerical conditions used in the group-theoretic argument, and cross-check every entry of Tables 1–3 and §5.3 of [`paper/u3_galois.tex`](paper/u3_galois.tex) (and [`paper/u3_galois.pdf`](paper/u3_galois.pdf)) against `certificates/*.json`. Use the reconstruction command above to check the quotient basis and the provenance of the supplied matrices.
+The fast scripts check the character, the dual covector on the relations, and the involution and direct Ash–Rudolph dual Hecke action at every recorded prime. They verify the one-dimensional joint eigenspace for the supplied matrices using an explicit rank witness, check the companion orders, Hermitian forms and numerical conditions used in the group-theoretic argument, and cross-check every entry of Tables 1–3 and §5.3 of [`paper/u3_galois.tex`](paper/u3_galois.tex) and [`paper/u3_galois.pdf`](paper/u3_galois.pdf) against `certificates/*.json` (including controlled negative mutation tests). `verify_certificates.py` and the `.tex` checks use only the Python 3 standard library; compiled-PDF verification and `--self-test` require `pdftotext` from Poppler (`poppler-utils`) and exit with an error if `pdftotext` is unavailable. Use the reconstruction command above to check the quotient basis and the provenance of the supplied matrices.
 
 ### 2. SageMath matrix and polynomial checks
 

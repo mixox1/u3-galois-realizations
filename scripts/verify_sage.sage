@@ -10,6 +10,12 @@ Run with:
 import json, os, sys
 from sage.all import GF, PolynomialRing, Matrix, vector, identity_matrix, Mod, is_prime
 
+if not __debug__:
+    raise SystemExit(
+        "Refusing to run verify_sage.sage with Python optimization (-O / PYTHONOPTIMIZE), "
+        "which disables assert statements."
+    )
+
 
 def build_sage_field_map(size):
     """Map certificate integer indices to native SageMath GF(81) or GF(64) elements!"""

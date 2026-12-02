@@ -17,6 +17,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit(
+        "Refusing to run check_paper_tables.py with Python optimization (-O / PYTHONOPTIMIZE), "
+        "which disables assert statements."
+    )
+
 ROOT = Path(__file__).resolve().parent.parent
 TEX_PATH = ROOT / "paper" / "u3_galois.tex"
 PDF_PATH = ROOT / "paper" / "u3_galois.pdf"

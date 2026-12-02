@@ -11,6 +11,12 @@ from itertools import product
 from multiprocessing import get_context
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit(
+        "Refusing to run benchmark_published.py with Python optimization (-O / PYTHONOPTIMIZE), "
+        "which disables assert statements."
+    )
+
 from export_certificates import FieldF64, FieldF81, nullspace_F, reconstruct_space
 
 REFERENCE = Path(__file__).resolve().parents[1] / "benchmarks" / "reference.json"

@@ -124,9 +124,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Run scripts/verify_sage.sage in official sagemath/sagemath container
+      - name: Run scripts/verify_sage.sage in official sagemath/sagemath:10.10 container
         run: |
-          docker run --rm --entrypoint /bin/bash -v "${{ github.workspace }}:/work:ro" sagemath/sagemath:latest \
+          docker run --rm --entrypoint /bin/bash -v "${{ github.workspace }}:/work:ro" sagemath/sagemath:10.10 \
             -c 'export PATH="/home/sage/sage:$PATH"; cp -r /work /tmp/repo && cd /tmp/repo && sage --version && sage scripts/verify_sage.sage'
 
   independent-reconstruct:

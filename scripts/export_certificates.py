@@ -23,6 +23,12 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit(
+        "Refusing to run export_certificates.py with Python optimization (-O / PYTHONOPTIMIZE), "
+        "which disables assert statements."
+    )
+
 from sl3_sharbly import (
     W3_PLUS, U_MAT, U2_MAT, mat_mul_Z, mat_adj_Z,
     ash_rudolph_reduce, hecke_reps_Tp1, hecke_reps_Tpp, CosetSpaceGamma0,

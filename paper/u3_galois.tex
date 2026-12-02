@@ -266,8 +266,12 @@ homological transfer along $\pi_s$ followed by pushforward along $\pi_1$ on
 $H_2(\overline{X}_{K^{(r)}}, \partial\overline{X}_{K^{(r)}}; \F_{q^2})$. On the universal
 cover pair $(\overline{D}, \partial\overline{D})$, $\overline{D}$ is contractible and
 $\partial\overline{D} \simeq \mathcal{T}_3$, so $H_*(\overline{D}, \partial\overline{D}; \Z)$
-is concentrated in degree $2$, where it equals $\tilde{H}_1(\mathcal{T}_3, \Z) = \St_3$;
-taking free $\Gamma_i$-quotients across all components therefore yields
+is concentrated in degree $2$, where it equals $\tilde{H}_1(\mathcal{T}_3, \Z) = \St_3$
+(free over $\Z$). For each free quotient $\Gamma_i\backslash\overline{D}$, the
+homological spectral sequence of the relative chain complex therefore has a single
+nonzero row $b=2$, leaving $E^2_{0,2} = H_0(\Gamma_i, \St_3 \otimes_\Z \F_{q^2})$ in
+total degree $2$ (in arbitrary characteristic, including $\ell=2,3$); summing across
+components yields
 $H_2(\overline{X}_{K^{(r)}}, \partial\overline{X}_{K^{(r)}}; \F_{q^2}) \cong H_0(\GL_3(\Q), \St_3 \otimes_\Z \F_{q^2}[\GL_3(\A_f)/K^{(r)}])$.
 On relative chains of $(\overline{D}, \partial\overline{D}) \times (\GL_3(\A_f)/K^{(r)})$,
 transfer along $\pi_s$ sums the lifts on coset labels and pushforward along $\pi_1$ projects
@@ -946,9 +950,13 @@ from Chebotarev, the two Brauer--Nesbitt comparisons, the scalar commutant from
 Schur's lemma, and the fixed-field, cyclic-norm, and matrix Hilbert~90 facts
 used in the coefficient descent.
 
-The same reconstruction reproduces $19$ published characteristic-zero dimensions
+The exporter's modular-symbol solver (\texttt{scripts/benchmark\_published.py},
+calling the reconstruction routine of \texttt{scripts/export\_certificates.py})
+reproduces $19$ published characteristic-zero dimensions
 and $15$ selected finite-characteristic eigensystems at seven levels
-\cite{AshDoudPollack2002,AshPollackSoares2004,DeWittDoud2009,vanGeemen1997}.
+\cite{AshDoudPollack2002,AshPollackSoares2004,DeWittDoud2009,vanGeemen1997},
+while \texttt{benchmarks/independent.py} independently reconstructs the four
+target classes of this paper.
 At level $53$, reducing the conjugate pair $-2\pm\sqrt{-11}$ at $p=2$
 gives the ordered pairs $(0,2)$ and $(2,0)$ in characteristic $3$.
 Two additional boundary tests in characteristics $2$ and $3$, with characters
@@ -970,7 +978,7 @@ The stabilization of M\oe glin and Waldspurger uses the twisted weighted fundame
 lemma \cite{MoeglinWaldspurger2016}. Atobe and coauthors identify that lemma as the
 remaining input to their completion of the classification
 \cite[\S0.4]{AGIKMS2024} (\texttt{arXiv:2410.13504v3}). In \cite[\S1.14]{HalleckDube2026}
-(preprint~v1, \texttt{arXiv:2611.26750v1}, November 2026, pending peer review),
+(preprint, version~1, \texttt{arXiv:2611.26750v1}, November 2026),
 Halleck-Dub\'e derives the twisted lemma in sufficiently large residue characteristic
 and explains why this range suffices for global stabilization. Theorems~\ref{thm:U3_9} and
 \ref{thm:U3_8} are stated with the automorphic input explicit.

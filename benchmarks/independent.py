@@ -7,6 +7,11 @@ from itertools import combinations, permutations, product
 from math import gcd
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit(
+        "Refusing to run independent.py with Python optimization (-O / PYTHONOPTIMIZE)."
+    )
+
 
 def field_tables(ell):
     # Elements are packed polynomial coefficients in base ell. Find their
