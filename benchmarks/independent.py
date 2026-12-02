@@ -30,8 +30,10 @@ def field_tables(ell):
     mul = [[0 if a == 0 or b == 0 else powers[(logs[a] + logs[b]) % (size - 1)]
             for b in range(size)] for a in range(size)]
     inv = [0] + [powers[-logs[a] % (size - 1)] for a in range(1, size)]
+    q = ell ** (degree // 2)
+    conj = [0] + [powers[(q * logs[a]) % (size - 1)] for a in range(1, size)]
     encode = list(range(size)) if ell == 2 else [0, *powers]
-    return add, neg, mul, inv, encode
+    return add, neg, mul, inv, conj, encode
 
 
 def permutation_sign(p):
@@ -41,7 +43,7 @@ def permutation_sign(p):
 class Coinvariants:
     def __init__(self, level, chi, field):
         self.level, self.chi = level, chi
-        self.add, self.neg, self.mul, self.inv, _ = field
+        self.add, self.neg, self.mul, self.inv, self.conj, _ = field
         self.mod_inv = [0] + [pow(a, -1, level) for a in range(1, level)]
         # Normalize the last nonzero coordinate. Process all three-term
         # relations in this set of coordinates, even when an orbit vanishes.
@@ -171,6 +173,38 @@ class Coinvariants:
             if left != right:
                 raise ValueError("Recorded Hecke matrix disagrees after the change of basis")
 
+    def tau_columns(self):
+        # Independently compute the semilinear involution A_tau on our basis:
+        # [M] |-> [D_N (M^T)^{-1}] = [D_N cof(M)] (all frame() lifts have det = +1).
+        for i in self.basis:
+            a, b, c = frame(self.generators[i])
+            cof = (cross(b, c), cross(c, a), cross(a, b))
+            columns = tuple((v[0], v[1], self.level * v[2]) for v in cof)
+            result = {}
+            for bottom in reduce_symbol(columns):
+                j, weight = self.symbol(bottom)
+                if weight:
+                    for k, value in self.coordinates[j].items():
+                        self.accumulate(result, k, self.mul[value][weight])
+            yield result
+
+    def check_tau_coordinates(self, columns, basis_change, recorded, encode):
+        # Under basis change S (sending listed basis to our basis), semilinear
+        # compatibility is A_ind S^(q) = S A_JSON on every column.
+        dim = len(self.basis)
+        if len(recorded) != dim or any(len(row) != dim for row in recorded):
+            raise ValueError("Recorded A_tau matrix has the wrong dimensions")
+        operator = dict(zip(self.basis, columns, strict=True))
+        for new_coordinates, old_image in zip(basis_change, zip(*recorded), strict=True):
+            left, right = {}, {}
+            for i, entry in new_coordinates.items():
+                self.add_scaled(left, operator[i], self.conj[entry])
+            for vector, entry in zip(basis_change, old_image, strict=True):
+                if entry:
+                    self.add_scaled(right, vector, encode[entry])
+            if left != right:
+                raise ValueError("Recorded A_tau matrix disagrees after the change of basis")
+
     def eigen_equations(self, columns, value):
         equations = {i: {i: self.neg[value]} if value else {} for i in self.basis}
         for j, col in zip(self.basis, columns, strict=True):
@@ -246,7 +280,7 @@ def verify_level(documents):
     first = documents[0][1]
     level = first["level_N"]
     field = field_tables(first["field"]["char_ell"])
-    _, _, mul, _, encode = field
+    _, _, mul, _, _, encode = field
     zeta = encode[first["field"]["zeta_value"]]
     chi = [0] * level
     g, value = first["primitive_root_N"], 1
@@ -270,6 +304,13 @@ def verify_level(documents):
             raise ValueError(f"{path.stem}: quotient reconstruction disagrees with the recorded sizes")
         basis_changes[path.stem] = space.certificate_basis(recorded["basis_cosets"])
         checks[path.stem] = ({}, {})
+    tau_cols = list(space.tau_columns())
+    for path, cert in documents:
+        try:
+            space.check_tau_coordinates(tau_cols, basis_changes[path.stem], cert["A_tau_matrix"], encode)
+        except ValueError as error:
+            raise ValueError(f"{path.stem}, A_tau_matrix: {error}") from error
+    print("  rebuilt semilinear involution A_tau and matched recorded matrix", flush=True)
     for p in primes:
         for exponent, key, matrix_key in ((1, "a_p", "Tp1_matrix"), (2, "b_p", "Tpp_matrix")):
             columns = list(space.hecke_columns(p, exponent))

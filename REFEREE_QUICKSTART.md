@@ -4,15 +4,17 @@ This guide is designed so a specialist can **run the fast certificate and benchm
 
 ---
 
-## Step 1 — 30 Seconds: Verify All Four Certificates & Paper Tables (Pure Python 3, Zero Dependencies)
+## Step 1 — 30 Seconds: Verify All Four Certificates & Paper Tables (Python 3 Stdlib + `pdftotext` for PDF Sync)
 
 ```bash
 python3 scripts/verify_certificates.py
 python3 scripts/check_paper_tables.py --self-test
 ```
 
+*(Note: `verify_certificates.py` and the `.tex` checks in `check_paper_tables.py` use only the Python 3 standard library; compiled-PDF verification and `--self-test` additionally require `pdftotext` from Poppler / `poppler-utils` and will exit with an error if `pdftotext` is unavailable.)*
+
 What this checks without any Gaussian elimination:
-- **Zero-solver certificate verification (`verify_certificates.py`):** character tables, dual covectors vanishing on all three-term relations, $`\tilde\tau_N`$ and dual Hecke action at the distinguished prime $`p_0`$, distinctness of the listed basis orbit generators, explicit $`(d-1)\times(d-1)`$ inverse minors witnessing $`\dim = 1`$ for the supplied $`p_0`$ matrices, companion-matrix projective orders, explicit invariant Hermitian forms, and Kronecker–Weber / maximal-subgroup divisibility bounds. *(Matrix and quotient-basis provenance from the full modular-symbol presentation are verified by the independent reconstructions in Step 2, and end-to-end in Lean 4 at level 223, $`p=3`$.)*
+- **Zero-solver certificate verification (`verify_certificates.py`):** character tables, dual covectors vanishing on all three-term relations, $`\tilde\tau_N`$ and direct Ash–Rudolph dual Hecke action at all recorded primes, distinctness of the listed basis orbit generators, explicit $`(d-1)\times(d-1)`$ inverse minors witnessing $`\dim = 1`$ for the supplied $`p_0`$ matrices, companion-matrix projective orders, explicit invariant Hermitian forms, and Kronecker–Weber / maximal-subgroup divisibility bounds. *(Matrix and quotient-basis provenance from the full modular-symbol presentation are verified by the independent reconstructions in Step 2, and end-to-end in Lean 4 at level 223, $`p=3`$.)*
 - **Paper-to-certificate sync (`check_paper_tables.py`):** parses every cell of Tables 1, 2, 3, primitive roots, and §5.3 involution eigenvalues directly from both [`paper/u3_galois.tex`](paper/u3_galois.tex) and the compiled [`paper/u3_galois.pdf`](paper/u3_galois.pdf) (`pdftotext -layout`) against `certificates/*.json` (plus negative mutation self-tests confirming altered PDF cells are rejected).
 
 ---
@@ -27,7 +29,7 @@ Runs **27 checks on 20 distinct levels**: **25 published cases** from van Geemen
 
 *(Optional full independent reconstruction from scratch — several minutes:)*
 ```bash
-python3 benchmarks/independent.py          # independent sparse quotient + Hecke matrices
+python3 benchmarks/independent.py          # independent sparse quotient + involution + Hecke matrices
 python3 scripts/export_certificates.py --check
 ```
 
@@ -50,7 +52,7 @@ You do **not** need to read all 36 Lean modules. Open [`lean4/AUDIT_SUMMARY.md`]
 
 Open [`paper/u3_galois.pdf`](paper/u3_galois.pdf) (13 pages):
 1. **Section 2 (pp. 2–4):** Adelic transfer from $`H_0(\Gamma_0(N), \mathrm{St}_3 \otimes \mathbb{F}_{q^2}(\chi))`$ to $`H^3(X_{K^{(r)}}, \mathbb{F}_\ell)`$ via Borel–Serre duality and an auxiliary torsion-free prime $`r \ge 5`$, followed by Scholze's Galois attachment (Proposition 2.1).
-2. **Section 3 (pp. 4–6):** The semilinear involution $`\tilde\tau_N`$ on $`\mathrm{St}_3`$, exact intertwining $`\tilde\tau_N \circ T(p,1) = \chi(p)\,T(p,p) \circ \tilde\tau_N`$ (Theorem 3.1), and global eigenvalue symmetry $`b_p = \chi(p)^{-1} a_p^q`$ for all $`p \nmid N`$ from a single 1-dimensional joint eigenspace at $`p_0`$ (Corollary 3.2).
+2. **Section 3 (pp. 5–6):** The semilinear involution $`\tilde\tau_N`$ on $`\mathrm{St}_3`$, exact intertwining $`\tilde\tau_N \circ T(p,1) = \chi(p)\,T(p,p) \circ \tilde\tau_N`$ (Theorem 3.1), and global eigenvalue symmetry $`b_p = \chi(p)^{-1} a_p^q`$ for all $`p \nmid N`$ from a single 1-dimensional joint eigenspace at $`p_0`$ (Corollary 3.2).
 3. **Section 4 (pp. 6–8):** Kronecker–Weber irreducibility (Proposition 4.1), characteristic-free descent to $`\mathrm{GU}_3(\mathbb{F}_q)`$ and $`\mathrm{PSU}_3(\mathbb{F}_q)`$ including $`\ell = 2`$ (Proposition 4.2), and surjectivity / linear disjointness (Proposition 4.3).
 4. **Section 6 (pp. 11–12):** Explicit discussion of the automorphic input (Scholze 2015, Remark 5.4.6 / Arthur endoscopy, and the status of Halleck-Dubé's November 2026 preprint on the twisted weighted fundamental lemma).
 

@@ -625,6 +625,10 @@ def main() -> int:
             run_pdf_mutation_self_test(layout_txt, certs)
             print("[PASS] PDF negative mutation self-test (3 controlled table mutations rejected).")
     else:
+        if self_test:
+            raise RuntimeError(
+                "PDF table sync and --self-test require pdftotext (poppler-utils) and paper/u3_galois.pdf."
+            )
         print("[SKIP] PDF table sync check (pdftotext or PDF not present).")
 
     total = c1 + c_tau + c2 + c3 + c_pdf

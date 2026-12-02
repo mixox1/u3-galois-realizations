@@ -70,7 +70,7 @@
   {Realizing $U_3(8)$, $U_3(9)$ and $U_3(9)^3$ over $\Q$ via modular symbols in characteristics $2$ and $3$}
 
 \author{}
-\date{November 29, 2026}
+\date{December 2, 2026}
 
 \begin{document}
 
@@ -261,11 +261,18 @@ finite covers of the Borel--Serre compactifications with corners
 $\overline{X}_{K_s} \to \overline{X}_{K^{(r)}}$ preserving the boundary
 $\partial\overline{X}$. Naturality of the cap product with the relative fundamental class
 $[\overline{X}, \partial\overline{X}] \in H_5(\overline{X}, \partial\overline{X}; \Z)$
-and of the boundary homomorphism
-$H_2(\overline{X}, \partial\overline{X}) \xrightarrow{\partial} H_1(\partial\overline{X})$
-identifies $\operatorname{Tr}_{\pi_1}\pi_s^*$ with homological transfer along $\pi_s$
-followed by pushforward along $\pi_1$. Thus on the right-hand side the action is the sum of
-the shifts by representatives of $K^{(r)}s^{-1}K^{(r)}/K^{(r)}$.
+identifies $\operatorname{Tr}_{\pi_1}\pi_s^*$ on $H^3(X_{K^{(r)}}, \F_{q^2})$ with
+homological transfer along $\pi_s$ followed by pushforward along $\pi_1$ on
+$H_2(\overline{X}_{K^{(r)}}, \partial\overline{X}_{K^{(r)}}; \F_{q^2})$. On the universal
+cover pair $(\overline{D}, \partial\overline{D})$, $\overline{D}$ is contractible and
+$\partial\overline{D} \simeq \mathcal{T}_3$, so $H_*(\overline{D}, \partial\overline{D}; \Z)$
+is concentrated in degree $2$, where it equals $\tilde{H}_1(\mathcal{T}_3, \Z) = \St_3$;
+taking free $\Gamma_i$-quotients across all components therefore yields
+$H_2(\overline{X}_{K^{(r)}}, \partial\overline{X}_{K^{(r)}}; \F_{q^2}) \cong H_0(\GL_3(\Q), \St_3 \otimes_\Z \F_{q^2}[\GL_3(\A_f)/K^{(r)}])$.
+On relative chains of $(\overline{D}, \partial\overline{D}) \times (\GL_3(\A_f)/K^{(r)})$,
+transfer along $\pi_s$ sums the lifts on coset labels and pushforward along $\pi_1$ projects
+to coinvariants. Thus on the right-hand side the action is the sum of the shifts by
+representatives of $K^{(r)}s^{-1}K^{(r)}/K^{(r)}$.
 
 Define the character $\psi : K_0(N) \to \F_{q^2}^\times$ by
 $\psi(k) := \chi(k_{N,3,3})^{-1}$; since $\psi$ is trivial on $K^{(r)}$, it factors through
@@ -391,6 +398,11 @@ $\tau_N : \GL_3(\Q) \to \GL_3(\Q)$ by
 \[
   \tau_N(g) := D_N (g^T)^{-1} D_N^{-1}.
 \]
+On $\Gamma_0(N)$-cohomology, inverse transpose conjugated by the level matrix already
+appears in \cite[Proposition~2.8]{AshSinnott2000} to relate dual Hecke eigenclasses with
+characters $\chi$ and $\chi^{-1}$. When $\chi^q = \chi^{-1}$, combining $\tau_N$ with the
+coefficient Frobenius $\sigma_q$ turns this duality into an explicit semilinear involution on
+the \emph{same} twisted Steinberg coinvariant space.
 
 \begin{theorem}[Global semilinear involution and Hecke intertwining]
 \label{thm:tau}
@@ -894,8 +906,9 @@ and compares the resulting certificates with the supplied files.
 The separate implementation, \texttt{python3 benchmarks/independent.py}, processes
 the relations in coordinates normalized at the last nonzero entry, constructs its
 own basis, and enumerates the Hecke representatives by reduced echelon row lattices.
-It verifies that the listed symbols give an invertible change of basis $S$ and
-checks $T_{\mathrm{ind}}S=ST_{\mathrm{JSON}}$ for both operators at every recorded prime.
+It verifies that the listed symbols give an invertible change of basis $S$, checks
+$A_{\mathrm{ind}}S^{(q)}=SA_{\mathrm{JSON}}$ for the semilinear involution, and checks
+$T_{\mathrm{ind}}S=ST_{\mathrm{JSON}}$ for both Hecke operators at every recorded prime.
 It also computes the joint eigenspace dimension at $p_0$ and again with all
 recorded operators, obtaining dimension one in each of the four cases.
 
@@ -956,7 +969,8 @@ classification for $\Sp_6$ \cite{Arthur2013}.
 The stabilization of M\oe glin and Waldspurger uses the twisted weighted fundamental
 lemma \cite{MoeglinWaldspurger2016}. Atobe and coauthors identify that lemma as the
 remaining input to their completion of the classification
-\cite[\S0.4]{AGIKMS2024}. In \cite[\S1.14]{HalleckDube2026} (preprint, November 2026, pending peer review),
+\cite[\S0.4]{AGIKMS2024} (\texttt{arXiv:2410.13504v3}). In \cite[\S1.14]{HalleckDube2026}
+(preprint~v1, \texttt{arXiv:2611.26750v1}, November 2026, pending peer review),
 Halleck-Dub\'e derives the twisted lemma in sufficiently large residue characteristic
 and explains why this range suffices for global stabilization. Theorems~\ref{thm:U3_9} and
 \ref{thm:U3_8} are stated with the automorphic input explicit.
@@ -974,6 +988,12 @@ in $\Sp_4(\F_{32})$ \cite{Suzuki1962}. This suggests looking at mod-$2$ cohomolo
 subgroups of $\GSp_4$ and asking whether the graph-field symmetry of the Suzuki
 group has an analogue on the corresponding Hecke modules.
 
+\section*{Code and data availability}
+All verification scripts, modular-symbol solvers, JSON certificates, benchmark
+tables, and the zero-dependency Lean~4 package accompanying this manuscript
+(release \texttt{v1.1.0}, indexed by \texttt{VERSION} and \texttt{SHA256SUMS.txt})
+are archived at \href{https://github.com/mixox1/u3-galois-realizations}{\texttt{https://github.com/mixox1/u3-galois-realizations}}.
+
 \section*{Disclosure of AI assistance}
 Large language models and AI coding agents (Google Gemini and OpenAI Codex)
 were used extensively throughout this project---including in exploring and
@@ -983,16 +1003,20 @@ formalization---under the author's problem formulation, direction, and
 iterative adversarial auditing.
 
 Accordingly, no claim in this paper should be trusted on the basis of AI
-generation alone: every computation is independently reproduced by standalone
-scripts and benchmarked against published $\GL_3$ tables as described in
-Section~\ref{sec:verification}, and the core algebraic and geometric arguments
-of Theorem~\ref{thm:tau}, Corollary~\ref{cor:unitary}, and
-Proposition~\ref{prop:unitary_descent} are verified by the Lean~4 kernel without
-custom axioms or \texttt{sorry} (with finite certificate checks using
-\texttt{native\_decide} and cross-checked outside Lean). The author takes full
-responsibility for the correctness and presentation of this manuscript, and
-particularly welcomes expert review of the non-formalized cohomological and
-automorphic steps in Sections~\ref{sec:bridge} and~\ref{sec:dependencies}.
+generation alone: all four target spaces, involution matrices, and Hecke
+matrices are independently reconstructed by two standalone Python solvers and
+calibrated against $27$ published $\GL_3$ benchmark cases (plus $2$ boundary
+controls) as described in Section~\ref{sec:verification}; all exported matrices,
+ranks, and companion polynomials are cross-checked in SageMath; and the core
+algebraic arguments of Theorem~\ref{thm:tau}, Corollary~\ref{cor:unitary}
+(taking Hecke commutativity and eigenspace dimension as stated premises), and
+Proposition~\ref{prop:unitary_descent} (taking the Galois-theoretic inputs
+detailed in Section~\ref{sec:verification}) are verified by the Lean~4 kernel
+without custom axioms or \texttt{sorry} (with finite certificate checks using
+\texttt{native\_decide}). The author takes full responsibility for the
+correctness and presentation of this manuscript, and particularly welcomes
+expert review of the non-formalized cohomological and automorphic steps in
+Sections~\ref{sec:bridge} and~\ref{sec:dependencies}.
 
 %% =============================================================================
 \begin{thebibliography}{99}
@@ -1018,6 +1042,12 @@ Experiment.\ Math.\ \textbf{13} (2004), 297--307.
 A.~Ash and L.~Rudolph, \emph{The modular symbol and continued fractions in higher dimensions},
 Invent.\ Math.\ \textbf{55} (1979), 241--250.
 \doi{10.1007/BF01406842}.
+
+\bibitem{AshSinnott2000}
+A.~Ash and W.~Sinnott,
+\emph{An analogue of Serre's conjecture for Galois representations and Hecke eigenclasses in the mod~$p$ cohomology of $\mathrm{GL}(n,\Z)$},
+Duke Math.\ J.\ \textbf{105} (2000), no.~1, 1--24.
+\doi{10.1215/S0012-7094-00-10511-X}, \href{https://arxiv.org/abs/math/9906216}{arXiv:math/9906216}.
 
 \bibitem{AGIKMS2024}
 H.~Atobe, W.~T.~Gan, A.~Ichino, T.~Kaletha, A.~M\'inguez, and S.~W.~Shin,
@@ -1104,8 +1134,8 @@ T.~Shaska, \emph{The unitary group $U_3(4)$ as a Galois group over $\Q$},
 
 \bibitem{ShaskaL38}
 T.~Shaska, \emph{Realization of $L_3(8)$ as a Galois group over $\Q$},
-I-AIMS preprint 2026.0046, 24 November 2026.
-\doi{10.5281/zenodo.24498549}.
+I-AIMS preprint 2026.0046 (24 November 2026), \doi{10.5281/zenodo.24498549};
+\href{https://arxiv.org/abs/2612.00708v1}{arXiv:2612.00708v1}, 1 December 2026.
 
 \bibitem{Suzuki1962}
 M.~Suzuki, \emph{On a class of doubly transitive groups},
