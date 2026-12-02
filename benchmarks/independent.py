@@ -224,6 +224,9 @@ def reduce_symbol(columns):
         if determinant == 0:
             continue
         if determinant == 1:
+            # Flipping column 1 (det = -1 -> +1) negates a[2] only, which lies in the same
+            # W_48/{+-I_3} orbit with identical weight because chi is even and self.orbits
+            # quotients by all four column sign patterns.
             yield (a[2], b[2], c[2])
             continue
         for column in zip(*cofactors):

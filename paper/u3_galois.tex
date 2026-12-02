@@ -252,14 +252,20 @@ Because the right actions of $K_0(N)$ and of the spherical Hecke correspondences
 on the finite adelic factor $\GL_3(\A_f)$ and leave the archimedean factor $D$ unchanged,
 they preserve this global orientation across all $\frac{1}{2}(r-1)$ connected components
 of $X_{K^{(r)}}$ (note $\det(K_1(N)_N)=\Z_N^\times$ via $\diag(u,1,1)$, so
-$\pi_0(X_{K^{(r)}})\cong \{\pm 1\}\backslash (\Z/r\Z)^\times$). Let $\T^{rN}$ be the abstract spherical Hecke algebra away from $\{r,N\}$. For a good
-adelic double coset $K^{(r)}sK^{(r)}$, write $\pi_1$ and $\pi_s$ for the maps from the
-level $K^{(r)}\cap s K^{(r)}s^{-1}$ given by $[x]\mapsto[x]$ and $[x]\mapsto[xs]$.
-The convolution action on cohomology is $\operatorname{Tr}_{\pi_1}\pi_s^*$, which on functions
-sums $f(xs_j)$ over the cosets $s_jK^{(r)}$ in the double coset.
-Cap product identifies this with homological transfer along $\pi_s$ followed by
-pushforward along $\pi_1$. Thus on the right-hand side the action is the sum of the
-shifts by representatives of $K^{(r)}s^{-1}K^{(r)}/K^{(r)}$.
+$\pi_0(X_{K^{(r)}})\cong \{\pm 1\}\backslash (\Z/r\Z)^\times$). Let $\T^{rN}$ be the abstract spherical Hecke algebra away from $\{r,N\}$. For a good adelic double coset $K^{(r)}sK^{(r)}$, write $\pi_1$ and $\pi_s$ for the
+finite covering maps from level $K_s := K^{(r)}\cap s K^{(r)}s^{-1}$ given by
+$[x]\mapsto[x]$ and $[x]\mapsto[xs]$. The convolution action on cohomology is
+$\operatorname{Tr}_{\pi_1}\pi_s^*$, which on functions sums $f(xs_j)$ over the cosets
+$s_jK^{(r)}$ in the double coset. Both $\pi_1$ and $\pi_s$ extend to orientation-preserving
+finite covers of the Borel--Serre compactifications with corners
+$\overline{X}_{K_s} \to \overline{X}_{K^{(r)}}$ preserving the boundary
+$\partial\overline{X}$. Naturality of the cap product with the relative fundamental class
+$[\overline{X}, \partial\overline{X}] \in H_5(\overline{X}, \partial\overline{X}; \Z)$
+and of the boundary homomorphism
+$H_2(\overline{X}, \partial\overline{X}) \xrightarrow{\partial} H_1(\partial\overline{X})$
+identifies $\operatorname{Tr}_{\pi_1}\pi_s^*$ with homological transfer along $\pi_s$
+followed by pushforward along $\pi_1$. Thus on the right-hand side the action is the sum of
+the shifts by representatives of $K^{(r)}s^{-1}K^{(r)}/K^{(r)}$.
 
 Define the character $\psi : K_0(N) \to \F_{q^2}^\times$ by
 $\psi(k) := \chi(k_{N,3,3})^{-1}$; since $\psi$ is trivial on $K^{(r)}$, it factors through
@@ -969,12 +975,12 @@ subgroups of $\GSp_4$ and asking whether the graph-field symmetry of the Suzuki
 group has an analogue on the corresponding Hecke modules.
 
 \section*{Disclosure of AI assistance}
-The theoretical constructions in this manuscript (including the semilinear
-involution bridge of Section~\ref{sec:tau} and the characteristic-free unitary
-descent of Section~\ref{sec:galois}), the modular-symbol computations, the
-Lean~4 formalization, and the exposition were developed primarily using large
-language models and AI coding agents (Google Gemini and OpenAI Codex) under
-the author's problem formulation, direction, and iterative adversarial auditing.
+Large language models and AI coding agents (Google Gemini and OpenAI Codex)
+were used extensively throughout this project---including in exploring and
+drafting the theoretical arguments of Sections~\ref{sec:tau} and~\ref{sec:galois},
+implementing the modular-symbol solvers, and building the Lean~4
+formalization---under the author's problem formulation, direction, and
+iterative adversarial auditing.
 
 Accordingly, no claim in this paper should be trusted on the basis of AI
 generation alone: every computation is independently reproduced by standalone
@@ -983,8 +989,8 @@ Section~\ref{sec:verification}, and the core algebraic and geometric arguments
 of Theorem~\ref{thm:tau}, Corollary~\ref{cor:unitary}, and
 Proposition~\ref{prop:unitary_descent} are verified by the Lean~4 kernel without
 custom axioms or \texttt{sorry} (with finite certificate checks using
-\texttt{native\_decide} and cross-checked outside Lean). The author takes
-responsibility for assembling, testing, and releasing this work, and
+\texttt{native\_decide} and cross-checked outside Lean). The author takes full
+responsibility for the correctness and presentation of this manuscript, and
 particularly welcomes expert review of the non-formalized cohomological and
 automorphic steps in Sections~\ref{sec:bridge} and~\ref{sec:dependencies}.
 
