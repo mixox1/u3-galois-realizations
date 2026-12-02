@@ -4,7 +4,7 @@ EXPORT ALL FOUR COMPLETE DUAL + PRIMAL CERTIFICATES FOR:
   1. U_3(9) at Gamma_0(181, chi_10), mod 3 (F_81) -- Class #1  (ord 73 at p=2, ord 80 at p=11)
   2. U_3(9) at Gamma_0(181, chi_10), mod 3 (F_81) -- Class #2  (ord 73 at p=2, ord 80 at p=23)
   3. U_3(9) at Gamma_0(281, chi_10), mod 3 (F_81) -- Class #1  (ord 73 at p=7, ord 80 at p=37)
-     [Together #1, #2, #3 realize U_3(9)^3 over Q via p in {2, 11, 13}!]
+     [Together #1, #2, #3 realize U_3(9)^3 over Q via separable p in {2, 13}!]
   4. U_3(8) at Gamma_0(223, chi_3),  mod 2 (F_64) -- Class #1  (ord 19 at p=3, ord 21 at p=5)
 
 Each JSON certificate includes:
@@ -662,7 +662,7 @@ def main():
     )
 
     # 3. U_3(9) at Gamma_0(281, chi_10): THIRD independent class -> U_3(9)^3!
-    # Certificate primes {2, 7, 11, 13, 37}: p=7 (ord 73), p=37 (ord 80), {2,11,13} distinguish K_1, K_2, K_3!
+    # Certificate primes {2, 7, 11, 13, 37}: p=7 (ord 73), p=37 (ord 80); separable {2, 13} distinguish K_1, K_2, K_3!
     build_space_and_export(
         N=281, order=10, F=F81,
         cert_primes=[2, 7, 11, 13, 37],

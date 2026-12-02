@@ -32,6 +32,8 @@ python3 benchmarks/independent.py
 
 ```text
 u3-galois-realizations/
+├── VERSION                           # Release version identifier (v1.1.0)
+├── SHA256SUMS.txt                    # SHA-256 checksums for all tracked files
 ├── REFEREE_QUICKSTART.md             # 5-minute specialist audit ladder
 ├── .github/workflows/verify.yml      # GitHub Actions CI (Python, tables, independent, Sage, Lean 4)
 ├── paper/
@@ -122,6 +124,7 @@ joint eigenspaces. Use `--level 281` to run just that level. The
 ### 1. Fast Python checks
 
 ```bash
+sha256sum -c SHA256SUMS.txt
 python3 scripts/verify_certificates.py
 python3 scripts/check_paper_tables.py --self-test
 ```

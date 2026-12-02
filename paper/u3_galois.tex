@@ -381,7 +381,8 @@ Two checks are useful when comparing Hecke and Frobenius conventions.
         and the projective Frobenius orders.
         Moreover, unitary descent is preserved as well: for $\ell = 2$,
         $\chi_{\mathrm{cyc}} \bmod 2$ is trivial; for $\ell = 3$, $p^k \in \{\pm 1\} \subset \F_9^\times$
-        satisfies $(p^k)^2 = 1$ and $(p^k)^{10} = 1$, so twisting $\bar\rho_0$ by $\chi_{\mathrm{cyc}}^k$
+        satisfies $(p^k)^2 = 1$ and $(p^k)^{10} = 1$, so twisting $\bar\rho_0$
+        (defined in Section~\ref{sec:galois}) by $\chi_{\mathrm{cyc}}^k$
         replaces $(t_1(p), t_2(p), \chi(p)^{-1})$ by
         $(t'_1, t'_2, d') = (p^k t_1(p),\, t_2(p),\, p^k \chi(p)^{-1})$, which still satisfies
         $t'_2 = d'(t'_1)^9$ and $d' \in \mu_{10} = (\mu_{10})^3$. Finally, for any
@@ -505,7 +506,7 @@ to \eqref{eq:hecke} yields
   &= \sum_{\alpha \in R_{p,1}} [\beta(\alpha) D_N(M^T)^{-1}] \otimes \chi(\alpha_{3,3})\, c^q \\
   &= \chi(p) \sum_{\beta \in R_{p,p}} [\beta D_N(M^T)^{-1}]
        \otimes \chi(\beta_{3,3})^{-1} c^q \\
-  &= \chi(p)\, T(p,p)\bigl(\tilde\tau_N([M]\otimes c)\bigr).
+  &= \chi(p)\, T(p,p)\bigl(\tilde\tau_N([M]\otimes c)\bigr). \qedhere
 \end{align*}
 \end{proof}
 
@@ -953,7 +954,8 @@ used in the coefficient descent.
 The exporter's modular-symbol solver (\texttt{scripts/benchmark\_published.py},
 calling the reconstruction routine of \texttt{scripts/export\_certificates.py})
 reproduces $19$ published characteristic-zero dimensions
-and $15$ selected finite-characteristic eigensystems at seven levels
+and $15$ selected finite-characteristic eigensystems across $8$ test cases
+at seven levels ($27$ published benchmark cases in total)
 \cite{AshDoudPollack2002,AshPollackSoares2004,DeWittDoud2009,vanGeemen1997},
 while \texttt{benchmarks/independent.py} independently reconstructs the four
 target classes of this paper.

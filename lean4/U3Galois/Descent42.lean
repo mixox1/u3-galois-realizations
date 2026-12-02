@@ -104,7 +104,7 @@ def coefficients (A : Mat3 K) : CubicCoeffs K := ⟨A.trace, A.second, A.det⟩
 def Compatible (σ : CoefficientInvolution K) (A : Mat3 K) : Prop :=
   A.second = A.det * σ.apply A.trace ∧ NormOne σ A.det
 
-/-- The cyclotomic normalization of the two Hecke eigenvalues in (4).
+/-- The cyclotomic normalization of the two Hecke eigenvalues in (5).
 The scale p is fixed by the coefficient Frobenius. -/
 theorem compatible_of_hecke (σ : CoefficientInvolution K) (A : Mat3 K)
     (p a b chi : K) (hp : σ.apply p = p) (hchi : NormOne σ chi)
